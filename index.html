@@ -82,7 +82,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 </header>
 
 <div id="pad" tabindex="0" role="button" aria-label="Toca a cada palada">
-<div id="spm">--</div>
+<div id="spm">–</div>
 <div id="unit">palades per minut</div>
 <div id="delta"></div>
 <div id="sig" hidden>Senyal <i><b id="sigb"></b></i> <span id="sigt"></span></div>
@@ -208,7 +208,7 @@ function render(){
   if(auto)r=S.auto.rate;
   else{r=tapRate(S.smooth);if(S.taps.length&&Date.now()-S.taps[S.taps.length-1]>6000)r=null}
   p.classList.remove('hi','ok','lo');
-  if(r==null){$('spm').textContent='--';$('delta').textContent=''}
+  if(r==null){$('spm').textContent='–';$('delta').textContent=''}
   else{
     const v=Math.round(r*2)/2,d=v-S.target;
     $('spm').textContent=Number.isInteger(v)?v:v.toFixed(1);
@@ -329,7 +329,11 @@ function start(d){
   $('smooth').value=S.smooth;setMode(m);
   setInterval(autoTick,1000);setInterval(()=>{if(S.mode==='tap')render()},500);
 }
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!listening&&!S.taps.length){done=true;location.reload()}}); // new version arrived
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+}
 window.claude?.hot?.snapshot?.(()=>({taps:S.taps,series:S.series}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
