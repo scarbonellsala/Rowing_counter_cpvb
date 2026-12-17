@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- © 2026 SílviaCS. Tots els drets reservats. No es permet copiar, modificar ni redistribuir sense permís. Vegeu LICENSE. -->
+<title>Inscripcions · Rem CPVB</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e2231a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&family=Josefin+Sans:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f4,#121212);--card:light-dark(#fff,#1e1e1e);--ink:light-dark(#141414,#fff);--soft:light-dark(#5c5c5c,#b8b8b8);--line:light-dark(#dcdcdc,#333);--red:light-dark(#e2231a,#ff4d4d);--green:light-dark(#1d7a3a,#5fd08a);--blue:light-dark(#1572b6,#5fb4f0);--amber:light-dark(#a15c00,#f3b44b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+header{background:#e2231a;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px}
+header img{height:26px;width:auto}
+#cpvb{width:38px;height:38px;margin-left:auto}
+h1{font:700 clamp(14px,4.1vw,21px)/1.05 'Josefin Sans',Barlow,sans-serif;letter-spacing:.02em;margin:0;padding-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flag{height:8px;background:repeating-linear-gradient(-45deg,#f6c400 0 7px,#e2231a 7px 14px)}
+nav{display:flex;gap:2px;background:#141414;padding:4px;overflow-x:auto;position:sticky;top:0;z-index:5}
+nav button{flex:1 0 auto;background:none;color:#fff;border:0;min-height:44px;padding:0 9px;font:600 14px Barlow;border-radius:8px;cursor:pointer}
+nav button.on{background:#fff;color:#e2231a}
+main{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+h2{font:800 26px/1.1 'Barlow Condensed';margin:18px 4px 10px}
+h3{font:800 20px/1.1 'Barlow Condensed';margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.day{font:800 15px 'Barlow Condensed';text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:18px 4px 6px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grow{flex:1}
+.muted{color:var(--soft);font-size:14px}
+.big{font:800 30px/1 'Barlow Condensed';font-variant-numeric:tabular-nums}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--ink);padding:0 16px;background:transparent;color:var(--ink);cursor:pointer}
+button.primary{background:#e2231a;border-color:#e2231a;color:#fff}
+button.small{min-height:36px;font-size:14px;padding:0 10px;border-width:1.5px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select{font:16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tag{display:inline-block;font:600 13px Barlow;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor}
+.t-ok{color:var(--green)}.t-wait{color:var(--amber)}.t-no{color:var(--red)}.t-info{color:var(--blue)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.bar b{display:block;height:100%;background:var(--green)}
+.bar.full b{background:#e2231a}
+details{margin-top:8px}summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:32px;display:flex;align-items:center}
+ol.names{margin:6px 0 0;padding-left:24px}ol.names li{padding:2px 0}
+.wait{color:var(--amber)}
+.cancelled{opacity:.6}
+.person{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+.person select{width:auto;flex:none;max-width:55%}
+.seg{display:flex;gap:4px}
+.seg button{min-height:40px;padding:0 10px;font-size:14px;border-width:1.5px}
+.seg button.on-p{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.on-n{background:#e2231a;border-color:#e2231a;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--soft)}
+.scroll{overflow-x:auto}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0));max-width:600px;margin:0 auto;background:#141414;color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;display:none;z-index:20}
+#toast.show{display:block}#toast.err{background:#b0170f}
+footer{text-align:center;font-size:13px;color:var(--soft);padding:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="../fish.png" alt="" width="56" height="26"><h1>CLUB PATÍ VELA BARCELONA</h1><img id="cpvb" src="../cpvb.png" alt="C.P.V.B" width="38" height="38"></header>
+<div id="flag"></div>
+<nav id="nav" hidden></nav>
+<main id="main"><p class="muted">Carregant…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>Inscripcions de rem · by SílviaCS</footer>
+
+<script src="config.js"></script>
+<script type="module">
+const CFG = window.CPVB_CONFIG || {};
+const $main = document.getElementById('main'), $nav = document.getElementById('nav');
+const TZ = 'Europe/Madrid';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDay = d => new Intl.DateTimeFormat('ca-ES', {timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long'}).format(d);
+const fmtTime = d => new Intl.DateTimeFormat('ca-ES', {timeZone: TZ, hour: '2-digit', minute: '2-digit'}).format(d);
+const dayKey = d => new Intl.DateTimeFormat('sv-SE', {timeZone: TZ}).format(d);
+let toastT;
+function toast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', err ? 6000 : 3000);
+}
+const errMsg = e => (e && (e.message || e.error_description)) || String(e);
+
+if (!CFG.supabaseUrl || !CFG.supabaseKey) {
+  $main.innerHTML = `<div class="card"><h3>Falta configurar l'app</h3><p>Omple <code>config.js</code> amb l'adreça i la clau del projecte de Supabase. Ho trobaràs a les instruccions (<code>inscripcions/README.md</code>).</p></div>`;
+  throw new Error('config');
+}
+
+const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm');
+const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey);
+
+const S = { user: null, me: null, settings: null, tab: 'sessions', recovering: false };
+
+async function rpc(name, args) {
+  const { data, error } = await sb.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+
+/* ---------------- Autenticació ---------------- */
+function authView(mode = 'login') {
+  $nav.hidden = true;
+  const reg = mode === 'register', forgot = mode === 'forgot';
+  $main.innerHTML = `
+  <h2>${reg ? 'Crear compte' : forgot ? 'Recuperar la contrasenya' : 'Entrar'}</h2>
+  <form class="card" id="f">
+    ${reg ? `<label for="name">Nom i cognom</label><input id="name" autocomplete="name" required minlength="2">` : ''}
+    <label for="email">Correu electrònic</label><input id="email" type="email" autocomplete="email" required>
+    ${forgot ? '' : `<label for="pw">Contrasenya</label><input id="pw" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required minlength="6">`}
+    <p></p>
+    <button class="primary" style="width:100%">${reg ? 'Crear compte' : forgot ? 'Enviar enllaç' : 'Entrar'}</button>
+  </form>
+  <div class="row" style="justify-content:center">
+    ${mode !== 'login' ? `<button class="small" data-m="login">Ja tinc compte</button>` : `<button class="small" data-m="register">Crear compte</button><button class="small" data-m="forgot">He oblidat la contrasenya</button>`}
+  </div>
+  ${reg ? `<p class="muted" style="text-align:center">Quan et registris, l'administradora del club t'haurà d'aprovar abans que puguis veure les sortides.</p>` : ''}`;
+  $main.querySelectorAll('[data-m]').forEach(b => b.onclick = () => authView(b.dataset.m));
+  $main.querySelector('#f').onsubmit = async ev => {
+    ev.preventDefault();
+    const btn = ev.target.querySelector('button'); btn.disabled = true;
+    const email = $main.querySelector('#email').value.trim();
+    try {
+      if (reg) {
+        const { data, error } = await sb.auth.signUp({ email, password: $main.querySelector('#pw').value,
+          options: { data: { full_name: $main.querySelector('#name').value.trim() } } });
+        if (error) throw error;
+        if (!data.session) toast('Compte creat. Revisa el correu per confirmar-lo i després entra.');
+      } else if (forgot) {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+        if (error) throw error;
+        toast("T'hem enviat un enllaç per canviar la contrasenya.");
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password: $main.querySelector('#pw').value });
+        if (error) throw error;
+      }
+    } catch (e) {
+      const m = errMsg(e);
+      toast(/Invalid login/i.test(m) ? 'Correu o contrasenya incorrectes.' : /already registered/i.test(m) ? 'Aquest correu ja té compte.' : m, true);
+    } finally { btn.disabled = false; }
+  };
+}
+
+function newPasswordView() {
+  $nav.hidden = true;
+  $main.innerHTML = `<h2>Nova contrasenya</h2><form class="card" id="f"><label for="pw">Contrasenya nova</label>
+    <input id="pw" type="password" autocomplete="new-password" required minlength="6"><p></p>
+    <button class="primary" style="width:100%">Desar</button></form>`;
+  $main.querySelector('#f').onsubmit = async ev => {
+    ev.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: $main.querySelector('#pw').value });
+    if (error) return toast(errMsg(error), true);
+    S.recovering = false; toast('Contrasenya canviada.'); boot();
+  };
+}
+
+/* ---------------- Arrencada ---------------- */
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  S.user = session?.user || null;
+  if (S.recovering) return newPasswordView();
+  if (!S.user) return authView();
+  const [{ data: me }, { data: st }] = await Promise.all([
+    sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle(),
+    sb.from('settings').select('*').eq('id', 1).maybeSingle()
+  ]);
+  S.me = me; S.settings = st;
+  if (!me) { $main.innerHTML = `<div class="card">No trobem el teu perfil. Torna-ho a provar d'aquí a una estona.</div>`; return; }
+  if (me.role === 'pending') return pendingView();
+  renderNav(); show(S.tab);
+}
+
+function pendingView() {
+  $nav.hidden = true;
+  $main.innerHTML = `<div class="card"><h3>Hola, ${esc(S.me.full_name)}!</h3>
+    <p>El teu compte està creat. Ara l'administradora del club l'ha d'aprovar. Quan ho faci, podràs veure les sortides i apuntar-t'hi.</p>
+    <div class="row"><button class="primary" id="r">Tornar a mirar</button><button id="o">Sortir</button></div></div>`;
+  $main.querySelector('#r').onclick = boot;
+  $main.querySelector('#o').onclick = () => sb.auth.signOut();
+}
+
+const isStaff = () => ['cox', 'admin'].includes(S.me?.role);
+const isAdmin = () => S.me?.role === 'admin';
+
+function renderNav() {
+  const tabs = [['sessions', 'Sortides'], ...(isStaff() ? [['roll', 'Passar llista']] : []),
+    ['stats', isStaff() ? 'Assistència' : 'La meva'], ...(isAdmin() ? [['admin', 'Gestió']] : []), ['me', 'Perfil']];
+  $nav.innerHTML = tabs.map(([k, l]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${l}</button>`).join('');
+  $nav.hidden = false;
+  $nav.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.t));
+}
+
+function show(tab) {
+  S.tab = tab;
+  $nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  ({ sessions: sessionsView, roll: rollView, stats: statsView, admin: adminView, me: meView })[tab]?.()
+    .catch(e => { $main.innerHTML = `<div class="card">No s'ha pogut carregar: ${esc(errMsg(e))}</div>`; });
+}
+
+/* ---------------- Dades ---------------- */
+async function loadSessions(fromISO, toISO) {
+  let q = sb.from('sessions').select('*').order('starts_at');
+  if (fromISO) q = q.gte('starts_at', fromISO);
+  if (toISO) q = q.lte('starts_at', toISO);
+  const { data: sessions, error } = await q.limit(200);
+  if (error) throw error;
+  const ids = sessions.map(s => s.id);
+  let roster = [];
+  if (ids.length) {
+    const r = await sb.from('roster').select('*').in('session_id', ids).order('pos');
+    if (r.error) throw r.error;
+    roster = r.data;
+  }
+  for (const s of sessions) {
+    s.list = roster.filter(r => r.session_id === s.id);
+    s.in = s.list.filter(r => r.pos <= s.capacity);
+    s.wait = s.list.filter(r => r.pos > s.capacity);
+    s.mine = s.list.find(r => r.user_id === S.user.id);
+  }
+  return sessions;
+}
+
+/* ---------------- Sortides (tothom) ---------------- */
+async function sessionsView() {
+  const now = new Date();
+  const sessions = await loadSessions(new Date(now - 2 * 3600e3).toISOString());
+  if (!sessions.length) {
+    $main.innerHTML = `<h2>Properes sortides</h2><div class="card muted">Encara no hi ha cap sortida programada.</div>`;
+    return;
+  }
+  let html = `<h2>Properes sortides</h2>`, lastDay = '';
+  for (const s of sessions) {
+    const d = new Date(s.starts_at), k = dayKey(d);
+    if (k !== lastDay) { html += `<div class="day">${esc(fmtDay(d))}</div>`; lastDay = k; }
+    const started = d <= now, full = s.in.length >= s.capacity;
+    let status = '', action = '';
+    if (s.cancelled) status = `<span class="tag t-no">Anul·lada</span>`;
+    else if (s.mine && s.mine.pos <= s.capacity) status = `<span class="tag t-ok">Hi vas ✓</span>`;
+    else if (s.mine) status = `<span class="tag t-wait">Llista d'espera: ${s.mine.pos - s.capacity}a</span>`;
+    if (!s.cancelled && !started) {
+      action = s.mine
+        ? `<button class="small" data-cancel="${s.id}">Donar-me de baixa</button>`
+        : `<button class="primary small" data-sign="${s.id}">${full ? "Apuntar-me a la llista d'espera" : 'Apuntar-me'}</button>`;
+    }
+    html += `<div class="card ${s.cancelled ? 'cancelled' : ''}">
+      <div class="row"><div class="big">${esc(fmtTime(d))}</div><div class="grow"><h3>${esc(s.title)}</h3>${s.notes ? `<div class="muted">${esc(s.notes)}</div>` : ''}</div>${status}</div>
+      <div class="bar ${full ? 'full' : ''}"><b style="width:${Math.min(100, 100 * s.in.length / s.capacity)}%"></b></div>
+      <div class="row"><span class="muted grow">${s.in.length} de ${s.capacity} places${s.wait.length ? ` · ${s.wait.length} en espera` : ''}</span>${action}</div>
+      ${s.list.length ? `<details><summary>Qui hi va</summary><ol class="names">${s.in.map(r => `<li>${esc(r.full_name)}</li>`).join('')}${s.wait.map(r => `<li class="wait">${esc(r.full_name)} (espera)</li>`).join('')}</ol></details>` : ''}
+    </div>`;
+  }
+  $main.innerHTML = html;
+  $main.querySelectorAll('[data-sign]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const r = await rpc('sign_up', { p_session: +b.dataset.sign });
+      toast(r === 'penalized' ? "T'has apuntat, però per les faltes recents vas al final de la llista." : "Apuntat/da!");
+    } catch (e) { toast(errMsg(e), true); }
+    sessionsView();
+  });
+  $main.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+    const s = sessions.find(x => x.id === +b.dataset.cancel);
+    const hrs = (new Date(s.starts_at) - Date.now()) / 3600e3;
+    const lim = S.settings?.cancel_deadline_hours ?? 12;
+    const hasPlace = s.mine && s.mine.pos <= s.capacity;
+    if (hasPlace && hrs < lim && !confirm(`Falten menys de ${lim} h. Si et dones de baixa ara comptarà com una falta. Vols continuar?`)) return;
+    b.disabled = true;
+    try {
+      const r = await rpc('cancel_signup', { p_session: s.id });
+      toast(r === 'late' ? "T'has donat de baixa (compta com a baixa tardana)." : "T'has donat de baixa d'aquesta sortida.");
+    } catch (e) { toast(errMsg(e), true); }
+    sessionsView();
+  });
+}
+
+/* ---------------- Passar llista (timoners) ---------------- */
+let rollSel = null;
+async function rollView() {
+  const now = Date.now();
+  const sessions = (await loadSessions(new Date(now - 3 * 86400e3).toISOString(), new Date(now + 86400e3).toISOString())).filter(s => !s.cancelled);
+  if (!sessions.length) { $main.innerHTML = `<h2>Passar llista</h2><div class="card muted">No hi ha cap sortida entre fa 3 dies i demà.</div>`; return; }
+  if (!sessions.some(s => s.id === rollSel)) {
+    const past = sessions.filter(s => new Date(s.starts_at) <= now + 2 * 3600e3);
+    rollSel = (past[past.length - 1] || sessions[0]).id;
+  }
+  const s = sessions.find(x => x.id === rollSel);
+  const { data: members } = await sb.from('profiles').select('id,full_name').neq('role', 'pending').order('full_name');
+  const inList = new Set(s.list.map(r => r.user_id));
+  const person = (r, wait) => `<div class="person"><span class="grow">${esc(r.full_name)}${wait ? ' <span class="tag t-wait">espera</span>' : ''}${r.walk_in ? ' <span class="tag t-info">sense apuntar</span>' : ''}</span>
+    <span class="seg"><button data-u="${r.user_id}" data-v="present" class="${r.attendance === 'present' ? 'on-p' : ''}">Ha vingut</button><button data-u="${r.user_id}" data-v="no_show" class="${r.attendance === 'no_show' ? 'on-n' : ''}">No</button></span></div>`;
+  const done = s.in.filter(r => r.attendance).length;
+  $main.innerHTML = `<h2>Passar llista</h2>
+  <label for="ses">Sortida</label>
+  <select id="ses">${sessions.map(x => { const d = new Date(x.starts_at); return `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${esc(fmtDay(d))} ${esc(fmtTime(d))} · ${esc(x.title)}</option>`; }).join('')}</select>
+  <div class="card" style="margin-top:12px"><div class="row"><h3 class="grow">Amb plaça (${s.in.length}/${s.capacity})</h3><span class="muted">${done} marcats</span></div>
+    ${s.in.map(r => person(r, false)).join('') || '<p class="muted">Ningú apuntat.</p>'}</div>
+  ${s.wait.length ? `<div class="card"><h3>Llista d'espera</h3><p class="muted">Si han vingut igualment, marca'ls. Si no, no compta com a falta.</p>${s.wait.map(r => person(r, true)).join('')}</div>` : ''}
+  <div class="card"><h3>Ha vingut algú que no s'havia apuntat?</h3>
+    <div class="row" style="margin-top:8px"><select id="walk" class="grow"><option value="">Tria la persona…</option>${(members || []).filter(m => !inList.has(m.id)).map(m => `<option value="${m.id}">${esc(m.full_name)}</option>`).join('')}</select><button id="addw" class="primary">Afegir</button></div></div>`;
+  $main.querySelector('#ses').onchange = e => { rollSel = +e.target.value; rollView(); };
+  $main.querySelectorAll('.seg button').forEach(b => b.onclick = async () => {
+    const cur = s.list.find(r => r.user_id === b.dataset.u)?.attendance;
+    try { await rpc('set_attendance', { p_session: s.id, p_user: b.dataset.u, p_value: cur === b.dataset.v ? null : b.dataset.v }); }
+    catch (e) { toast(errMsg(e), true); }
+    rollView();
+  });
+  $main.querySelector('#addw').onclick = async () => {
+    const u = $main.querySelector('#walk').value; if (!u) return;
+    try { await rpc('set_attendance', { p_session: s.id, p_user: u, p_value: 'present' }); toast('Afegit/da com a present.'); }
+    catch (e) { toast(errMsg(e), true); }
+    rollView();
+  };
+}
+
+/* ---------------- Assistència ---------------- */
+async function statsView() {
+  const rows = await rpc('attendance_stats');
+  const st = S.settings || {};
+  const lim = st.strike_limit ?? 3, win = st.strike_window_days ?? 30;
+  const rate = r => r.signed ? Math.round(100 * (r.present - r.walk_in) / r.signed) + '%' : '–';
+  $main.innerHTML = `<h2>${isStaff() ? 'Assistència' : 'La meva assistència'}</h2>
+  <p class="muted" style="margin:0 4px 10px">Falta = no presentat/da sense avisar, o baixa amb menys de ${st.cancel_deadline_hours ?? 12} h tenint plaça. "Faltes" són les dels últims ${win} dies.
+  ${st.penalty_enabled ? `Amb ${lim} faltes o més, qui s'apunta va al final de la llista.` : 'La penalització està desactivada.'}</p>
+  <div class="card scroll"><table><thead><tr><th>Nom</th><th>Apuntat</th><th>Vingut</th><th>No pres.</th><th>Baixa tard.</th><th title="Vingut sobre apuntat">%</th><th>Faltes</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td>${esc(r.full_name)}</td><td>${r.signed}</td><td>${r.present}</td><td>${r.no_show}</td><td>${r.late_cancel}</td><td>${rate(r)}</td><td>${r.strikes >= lim ? `<span class="tag t-no">${r.strikes}</span>` : r.strikes}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${isStaff() ? `<button id="csv">Descarregar CSV (per a R o Excel)</button>
+  <p class="muted">A R: <code>read.csv("assistencia.csv")</code></p>` : ''}`;
+  const b = $main.querySelector('#csv');
+  if (b) b.onclick = async () => {
+    const { data, error } = await sb.from('roster').select('*');
+    const { data: ses } = await sb.from('sessions').select('*');
+    if (error) return toast(errMsg(error), true);
+    const sm = Object.fromEntries((ses || []).map(s => [s.id, s]));
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [['data', 'hora', 'sortida', 'places', 'nom', 'posicio', 'amb_placa', 'penalitzat', 'sense_apuntar', 'assistencia'].join(',')];
+    for (const r of data.sort((a, b) => (sm[a.session_id]?.starts_at || '').localeCompare(sm[b.session_id]?.starts_at || '') || a.pos - b.pos)) {
+      const s = sm[r.session_id]; if (!s) continue; const d = new Date(s.starts_at);
+      lines.push([dayKey(d), fmtTime(d), q(s.title), s.capacity, q(r.full_name), r.pos, r.pos <= s.capacity, r.penalized, r.walk_in, r.attendance || ''].join(','));
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    a.download = 'assistencia.csv'; a.click();
+  };
+}
+
+/* ---------------- Gestió (administradora) ---------------- */
+async function adminView() {
+  const [{ data: people }, sessions] = await Promise.all([
+    sb.from('profiles').select('*').order('role').order('full_name'),
+    loadSessions(new Date(Date.now() - 3600e3).toISOString())
+  ]);
+  const pending = people.filter(p => p.role === 'pending'), others = people.filter(p => p.role !== 'pending');
+  const st = S.settings;
+  const roleSel = p => `<select data-role="${p.id}" ${p.id === S.user.id ? 'disabled' : ''}>${[['member', 'Remer/a'], ['cox', 'Timoner/a'], ['admin', 'Administradora'], ['pending', 'Sense accés']].map(([v, l]) => `<option value="${v}" ${p.role === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const today = dayKey(new Date());
+  $main.innerHTML = `
+  <h2>Persones pendents d'aprovar</h2>
+  <div class="card">${pending.length ? pending.map(p => `<div class="person"><span class="grow">${esc(p.full_name)}<br><span class="muted">${esc(new Date(p.created_at).toLocaleDateString('ca-ES'))}</span></span><button class="primary small" data-approve="${p.id}">Aprovar</button></div>`).join('') : '<span class="muted">No hi ha ningú pendent.</span>'}</div>
+
+  <h2>Nova sortida</h2>
+  <form class="card" id="nf">
+    <div class="grid2"><div><label for="nd">Dia</label><input id="nd" type="date" required value="${today}"></div>
+    <div><label for="nt">Hora</label><input id="nt" type="time" required value="09:00"></div></div>
+    <label for="nn">Nom</label><input id="nn" value="Entrenament" required>
+    <div class="grid2"><div><label for="nc">Places</label><input id="nc" type="number" min="1" max="60" value="8" required></div>
+    <div><label for="nw">Repetir setmanes</label><input id="nw" type="number" min="1" max="26" value="1" required></div></div>
+    <label for="nx">Notes (opcional)</label><input id="nx" placeholder="p. ex. Llagut gran, sortida del moll">
+    <p class="muted">"Repetir setmanes" crea la mateixa sortida cada setmana el mateix dia i hora.</p>
+    <button class="primary" style="width:100%">Crear</button>
+  </form>
+
+  <h2>Sortides programades</h2>
+  ${sessions.length ? sessions.map(s => { const d = new Date(s.starts_at); return `<div class="card ${s.cancelled ? 'cancelled' : ''}"><div class="row"><span class="grow"><b>${esc(fmtDay(d))} ${esc(fmtTime(d))}</b> · ${esc(s.title)}<br><span class="muted">${s.list.length} apuntats</span></span>
+    <label class="muted" style="margin:0">Places <input type="number" min="1" max="60" value="${s.capacity}" data-cap="${s.id}" style="width:70px;display:inline-block"></label></div>
+    <div class="row" style="margin-top:8px"><button class="small" data-toggle="${s.id}">${s.cancelled ? 'Reactivar' : 'Anul·lar'}</button><button class="small" data-del="${s.id}">Esborrar</button></div></div>`; }).join('') : '<div class="card muted">Cap sortida.</div>'}
+
+  <h2>Membres</h2>
+  <div class="card">${others.map(p => `<div class="person"><span class="grow">${esc(p.full_name)}</span>${roleSel(p)}</div>`).join('')}</div>
+
+  <h2>Regles</h2>
+  <form class="card" id="rf">
+    <label for="r1">Baixa sense falta fins a (hores abans)</label><input id="r1" type="number" min="0" max="72" value="${st.cancel_deadline_hours}">
+    <div class="grid2"><div><label for="r2">Faltes per penalitzar</label><input id="r2" type="number" min="1" max="20" value="${st.strike_limit}"></div>
+    <div><label for="r3">Comptades en (dies)</label><input id="r3" type="number" min="1" max="365" value="${st.strike_window_days}"></div></div>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input id="r4" type="checkbox" style="width:24px;min-height:24px" ${st.penalty_enabled ? 'checked' : ''}> Penalització activa: qui té massa faltes va al final de la llista</label>
+    <p></p><button class="primary" style="width:100%">Desar regles</button>
+  </form>`;
+
+  $main.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
+    try { await rpc('set_role', { p_user: b.dataset.approve, p_role: 'member' }); toast('Aprovat/da.'); } catch (e) { toast(errMsg(e), true); }
+    adminView();
+  });
+  $main.querySelectorAll('[data-role]').forEach(sel => sel.onchange = async () => {
+    try { await rpc('set_role', { p_user: sel.dataset.role, p_role: sel.value }); toast('Rol canviat.'); } catch (e) { toast(errMsg(e), true); }
+    adminView();
+  });
+  $main.querySelector('#nf').onsubmit = async ev => {
+    ev.preventDefault();
+    const v = id => $main.querySelector(id).value;
+    const base = new Date(`${v('#nd')}T${v('#nt')}`);
+    const rows = Array.from({ length: +v('#nw') }, (_, i) => {
+      const d = new Date(base); d.setDate(d.getDate() + 7 * i);
+      return { starts_at: d.toISOString(), title: v('#nn').trim() || 'Entrenament', capacity: +v('#nc'), notes: v('#nx').trim() || null };
+    });
+    const { error } = await sb.from('sessions').insert(rows);
+    if (error) return toast(errMsg(error), true);
+    toast(rows.length > 1 ? `${rows.length} sortides creades.` : 'Sortida creada.');
+    adminView();
+  };
+  $main.querySelectorAll('[data-cap]').forEach(i => i.onchange = async () => {
+    const { error } = await sb.from('sessions').update({ capacity: +i.value }).eq('id', +i.dataset.cap);
+    error ? toast(errMsg(error), true) : toast('Places actualitzades.');
+  });
+  $main.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
+    const s = sessions.find(x => x.id === +b.dataset.toggle);
+    const { error } = await sb.from('sessions').update({ cancelled: !s.cancelled }).eq('id', s.id);
+    error ? toast(errMsg(error), true) : toast(s.cancelled ? 'Sortida reactivada.' : 'Sortida anul·lada.');
+    adminView();
+  });
+  $main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm("Segur que vols esborrar aquesta sortida i totes les seves inscripcions?")) return;
+    const { error } = await sb.from('sessions').delete().eq('id', +b.dataset.del);
+    error ? toast(errMsg(error), true) : toast('Sortida esborrada.');
+    adminView();
+  });
+  $main.querySelector('#rf').onsubmit = async ev => {
+    ev.preventDefault();
+    const n = id => +$main.querySelector(id).value;
+    const upd = { cancel_deadline_hours: n('#r1'), strike_limit: n('#r2'), strike_window_days: n('#r3'), penalty_enabled: $main.querySelector('#r4').checked };
+    const { error } = await sb.from('settings').update(upd).eq('id', 1);
+    if (error) return toast(errMsg(error), true);
+    Object.assign(S.settings, upd); toast('Regles desades.');
+  };
+}
+
+/* ---------------- Perfil ---------------- */
+async function meView() {
+  const roles = { member: 'Remer/a', cox: 'Timoner/a', admin: 'Administradora' };
+  $main.innerHTML = `<h2>El meu perfil</h2>
+  <form class="card" id="pf"><label for="pn">Nom i cognom</label><input id="pn" value="${esc(S.me.full_name)}" required minlength="2">
+    <p class="muted">${esc(S.user.email)} · ${roles[S.me.role] || ''}</p><button class="primary">Desar el nom</button></form>
+  <button id="out" style="width:100%">Sortir</button>`;
+  $main.querySelector('#pf').onsubmit = async ev => {
+    ev.preventDefault();
+    try { await rpc('set_my_name', { p_name: $main.querySelector('#pn').value }); S.me.full_name = $main.querySelector('#pn').value.trim(); toast('Nom desat.'); }
+    catch (e) { toast(errMsg(e), true); }
+  };
+  $main.querySelector('#out').onclick = () => sb.auth.signOut();
+}
+
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') { S.recovering = true; return setTimeout(boot, 0); }
+  // SIGNED_IN també arriba en tornar a la pestanya: només refem la pantalla si canvia la persona.
+  if ((event === 'SIGNED_IN' || event === 'SIGNED_OUT') && (session?.user?.id || null) !== (S.user?.id || null)) setTimeout(boot, 0);
+});
+boot();
+</script>
+</body>
+</html>
