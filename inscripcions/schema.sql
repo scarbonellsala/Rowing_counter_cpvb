@@ -237,8 +237,19 @@ alter table public.signups  enable row level security;
 
 -- Ningú sense sessió iniciada pot veure ni tocar res.
 revoke all on public.settings, public.profiles, public.sessions, public.signups, public.roster from anon;
-revoke execute on all functions in schema public from anon, public;
-grant  execute on all functions in schema public to authenticated;
+-- (Només les funcions d'aquesta app: no toca les d'altres apps del mateix projecte.)
+do $$
+declare f text;
+begin
+  foreach f in array array[
+    'my_role()', 'is_member()', 'is_staff()', 'is_admin()', 'strikes(uuid)',
+    'sign_up(bigint)', 'cancel_signup(bigint)', 'set_attendance(bigint, uuid, text)',
+    'set_role(uuid, text)', 'set_my_name(text)', 'attendance_stats()', 'handle_new_user()']
+  loop
+    execute format('revoke execute on function public.%s from anon, public', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;
 
 drop policy if exists "llegir regles" on public.settings;
 create policy "llegir regles" on public.settings for select to authenticated using (true);

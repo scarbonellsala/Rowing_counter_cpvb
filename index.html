@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <!-- © 2026 SílviaCS. Tots els drets reservats. No es permet copiar, modificar ni redistribuir sense permís. Vegeu LICENSE. -->
 <title>Comptador de palades</title>
-<meta name="claude:search" content="Comptador de palades per minut per a timoners de rem de banc fix, com el llagut català. Vermell, blanc i negre, amb un peix espasa i una franja de la senyera. Detecta les palades amb l'acceleròmetre del mòbil sense tocar la pantalla, o tocant a cada palada, i mostra el ritme en palades per minut en números grans, amb un objectiu de ritme, cronòmetre, total de palades i un gràfic del ritme. Amb el GPS traça la ruta, compta els metres i calcula el ritme per 500 m i els metres per palada. Semblant a un stroke rate meter o cox box.">
+<meta name="claude:search" content="Comptador de palades per minut per a timoners de rem de banc fix, com el llagut català. Vermell, blanc i negre, amb un peix espasa i una franja de la senyera. Detecta les palades amb l'acceleròmetre del mòbil sense tocar la pantalla, o tocant a cada palada, i mostra el ritme en palades per minut en números grans, amb un objectiu de ritme, cronòmetre, total de palades i un gràfic del ritme. Amb el GPS traça la ruta, compta els metres i calcula el ritme per 500 m i els metres per palada. Cal un codi d'accés per fer-la servir. Semblant a un stroke rate meter o cox box.">
 <meta name="theme-color" content="#e2231a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,6 +68,17 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 #sig i b{display:block;height:100%;width:0;background:var(--ink)}
 #msg{font-size:15px;font-weight:600;padding:8px 16px;display:none;border-top:1px solid rgba(255,255,255,.2)}
 #msg.show{display:block}
+#gate{position:fixed;inset:0;z-index:9;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+#gate[hidden]{display:none}
+#gate form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;text-align:center;align-items:stretch}
+#gate img{align-self:center;height:56px;width:auto}
+#gate h2{font:700 26px/1.1 'Josefin Sans',Barlow,sans-serif;margin:4px 0 0}
+#gate p{margin:0}
+#gate label{font-weight:600;margin-top:12px;text-align:left}
+#gate input{font:700 20px Barlow,sans-serif;min-height:52px;border-radius:12px;border:0;padding:0 14px;text-align:center;letter-spacing:.05em;color:#141414;background:#fff}
+#gate button{min-height:52px;font:800 22px 'Barlow Condensed';background:#141414}
+#gmsg{min-height:22px;font-weight:600}
+#gate small{font-size:13px;opacity:.8;margin-top:8px}
 @media(prefers-reduced-motion:reduce){#pad::after{transition:none}}
 @media(max-height:640px){#cw{display:none}}@media(max-height:560px){#gps{display:none}#spm{font-size:clamp(90px,30vh,200px)}}
 </style>
@@ -92,6 +103,18 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <div id="hint"></div>
 </div>
 
+<div id="gate" hidden>
+<form id="gform">
+<img src="fish.png" alt="" width="120" height="56">
+<h2>Comptador de palades</h2>
+<p>Club Patí Vela Barcelona</p>
+<label for="code">Codi d'accés</label>
+<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PROVA-XXXXX">
+<button type="submit">Entrar</button>
+<p id="gmsg" role="alert"></p>
+<small>Per demanar accés, parla amb SílviaCS.<br>by SílviaCS</small>
+</form>
+</div>
 <div id="flag"></div>
 <div id="msg"></div>
 <div id="stats">
@@ -237,6 +260,7 @@ function render(){
 
 function stroke(){
   const now=Date.now(),t=S.taps;
+  if(!useSession())return;
   if(t.length&&now-t[t.length-1]<750)return;
   if(t.length&&now-t[t.length-1]>15000){S.taps=[];S.series=[]}
   S.taps.push(now);startGPS();
@@ -291,7 +315,60 @@ $('reset').onclick=()=>{
 };
 function msg(t){const m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t)}
 
+/* ---------- Access codes: owner = unlimited, trial = 3 sessions per device ---------- */
+const SALT='cpvb-palades-',OWNER=["0abda8f75ac92499889a6b40f307c80e14c84020fbbfd2dcf21fcfb73809155b"],TRIAL=["1e5be4727274e503f149603f93907159e1a75dd1d3af2bb16a40202cb378f986", "e2f5f585adb0319e7839d955d2338b57bdf0841bbc7d5de4e7a352de24194ea9", "0ee4309019be21916df615a1c459cc81bed82ccb89198ce6af1040d4fcb3727f", "d7f46b2fcf5686b94e65b6cf638bc1e3c15d959b241198f105404b4f357319b7", "f83e6916d3005afee518c5b4c67d5864c350c96adf31712866bb8e3e7bb89a1c", "fea0c6bfe80f8a1fdd732f887343870f2645e97a34d478ee5b8ba534b9e4b1b4", "54ea722e6c0dcdb5b446bc0178e5da224a58101ae56c9e4a22dd70ba90c95875", "b719867abde67ef03b4919f18147a4f80441d0237188d5cfac7ef25243670324", "bd8e22ab4b8dc6bb6d97e86caf25c76d5da4e71be6e43d1c8679e3ae36a569dc", "615cba9ff1384d1489224d093777e5ff13117d10277d2b3d21869d9dde6d5a80"],TRIES=3;
+const AK='palades-acces',UK='palades-provats';
+// Supabase (same project as the sign-up app). Each trial code can be activated on one phone only.
+// The publishable key is meant to be public. Leave empty to check codes on the phone only.
+const SB_URL='',SB_KEY='';
+async function activate(h){
+  if(!SB_URL)return'ok';
+  try{
+    const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/rpc/activar_prova',{method:'POST',
+      headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({p_hash:h})});
+    if(!r.ok)return'net';
+    return(await r.json())===true?'ok':'used';
+  }catch(e){return'net'}
+}
+const getJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const setJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let sessionUsed=false;
+function access(){return getJ(AK,null)}
+function hasAccess(){const a=access();return a&&(a.owner||(a.trial&&a.left>0))}
+function showGate(t){$('gmsg').textContent=t||'';$('gate').hidden=false;setTimeout(()=>$('code').focus(),50)}
+function useSession(){                       // true if this session may start
+  if(sessionUsed)return true;
+  const a=access();
+  if(a&&a.owner){sessionUsed=true;return true}
+  if(!a||!a.trial||a.left<=0){showGate(a&&a.trial?"S'han acabat les "+TRIES+" sessions de prova. Demana a SílviaCS un codi nou.":'');return false}
+  a.left--;setJ(AK,a);const u=getJ(UK,{});u[a.trial]=a.left;setJ(UK,u);sessionUsed=true;
+  msg(a.left?"Sessió de prova. Te'n queden "+a.left+" més.":"Aquesta és l'última sessió de prova.");
+  return true;
+}
+$('gform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const c=$('code').value.trim().toUpperCase().replace(/\s+/g,'');if(!c)return;
+  let h;try{h=await sha(SALT+c)}catch(err){$('gmsg').textContent="Aquest navegador no pot comprovar el codi. Obre l'app des de l'enllaç https.";return}
+  if(OWNER.includes(h)){setJ(AK,{owner:true});$('gate').hidden=true;msg('');return}
+  if(TRIAL.includes(h)){
+    const u=getJ(UK,{}),left=h in u?u[h]:TRIES;
+    if(left<=0){$('gmsg').textContent='Aquest codi ja s\'ha fet servir '+TRIES+' cops en aquest mòbil.';return}
+    if(!(h in u)){
+      $('gmsg').textContent='Comprovant el codi…';
+      const st=await activate(h);
+      if(st==='net'){$('gmsg').textContent='Cal connexió a internet per activar el codi. Torna-ho a provar.';return}
+      if(st==='used'){$('gmsg').textContent='Aquest codi ja s\'ha activat en un altre mòbil. Demana\'n un de nou a SílviaCS.';return}
+    }
+    u[h]=left;setJ(UK,u);setJ(AK,{trial:h,left});$('gate').hidden=true;
+    msg('Codi de prova acceptat: tens '+left+' sessions.');return;
+  }
+  $('gmsg').textContent='Codi incorrecte. Revisa\'l o demana\'n un a SílviaCS.';
+});
+
+
 async function startSensor(){
+  if(!useSession())return;
   try{
     if(typeof DeviceMotionEvent==='undefined')throw new Error('none');
     if(DeviceMotionEvent.requestPermission){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw new Error('denied')}
@@ -330,6 +407,7 @@ function start(d){
   try{const p=JSON.parse(localStorage.getItem('palades')||'{}');if(p.target)S.target=p.target;if(p.smooth)S.smooth=p.smooth;m=localStorage.getItem('palades-mode')||'auto'}catch(e){}
   if(d&&d.taps){S.taps=d.taps;S.series=d.series||[]}
   $('smooth').value=S.smooth;setMode(m);
+  if(!hasAccess())showGate(access()&&access().trial?"S'han acabat les "+TRIES+" sessions de prova. Demana a SílviaCS un codi nou.":'');
   setInterval(autoTick,1000);setInterval(()=>{if(S.mode==='tap')render()},500);
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){

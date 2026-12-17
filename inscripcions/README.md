@@ -14,7 +14,7 @@ Rols: **Remer/a** (s'apunta), **Timoner/a** (també passa llista i veu l'assist�
 ## Posar-la en marxa (una sola vegada, uns 15 minuts)
 
 1. **Crea el projecte de base de dades.** Ves a [supabase.com](https://supabase.com), entra amb el teu compte de GitHub i crea un projecte nou (pla gratuït). Nom: `inscripcions-rem-cpvb`. Regió: una d'Europa (p. ex. *Central EU / Frankfurt*). Guarda la contrasenya de la base de dades en un lloc segur.
-2. **Crea les taules.** Al menú de l'esquerra, *SQL Editor* → *New query*. Copia tot el fitxer [`schema.sql`](schema.sql), enganxa'l i prem *Run*. Ha de dir *Success*.
+2. **Crea les taules.** Al menú de l'esquerra, *SQL Editor* → *New query*. Copia tot el fitxer [`schema.sql`](schema.sql), enganxa'l i prem *Run*. Ha de dir *Success*. Fes el mateix amb [`../supabase/prova_codis.sql`](../supabase/prova_codis.sql) (els codis de prova del comptador de palades, que fa servir el mateix projecte).
 3. **Treu la confirmació per correu.** *Authentication* → *Sign In / Providers* → *Email*: desactiva **Confirm email** i desa. (El correu gratuït de Supabase només envia uns pocs correus per hora; així ningú es queda esperant. La seguretat la dona el fet que tu has d'aprovar cada persona.)
 4. **Adreça de l'app.** *Authentication* → *URL Configuration* → *Site URL*: `https://scarbonellsala.github.io/Rowing_counter_cpvb/inscripcions/`. Afegeix-la també a *Redirect URLs*. Serveix per als enllaços de "He oblidat la contrasenya".
 5. **Connecta l'app.** *Project Settings* → *API Keys* (o *Data API*): copia la **Project URL** i la clau **publishable** (o *anon*). Mai la *secret* / *service_role*. A GitHub, obre `inscripcions/config.js`, prem el llapis, enganxa-les entre les cometes i fes *Commit changes*.
