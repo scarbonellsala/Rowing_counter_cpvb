@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Comptador de palades</title>
+<meta name="claude:search" content="Comptador de palades per minut per a timoners de rem. Detecta les palades amb l'acceleròmetre del mòbil sense tocar la pantalla, o tocant a cada palada, i mostra el ritme en palades per minut en números grans, amb un objectiu de ritme, cronòmetre, total de palades i un gràfic del ritme. Amb el GPS traça la ruta, compta els metres i calcula el ritme per 500 m i els metres per palada. Semblant a un stroke rate meter o cox box.">
+<meta name="theme-color" content="#0a4d5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0a4d5c,#05262e);--deep:light-dark(#073a46,#031a20);--ink:#f4fbfc;--soft:light-dark(#a9d6de,#7fb3bd);--buoy:#ff6b2c;--ok:#5fe0b0;--lo:#7cc7ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--deep)}
+h1{font:800 22px/1.05 'Barlow Condensed',sans-serif;margin:0;flex:1}
+button,select{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:2px solid transparent;padding:0 14px;color:var(--ink);background:rgba(255,255,255,.12);cursor:pointer}
+button:focus-visible,select:focus-visible,#pad:focus-visible{outline:3px solid var(--buoy);outline-offset:2px}
+button.on{background:var(--ink);color:var(--deep)}
+.seg{display:flex;background:rgba(0,0,0,.2);border-radius:12px;padding:3px}
+.seg button{background:none;min-height:38px;padding:0 12px}
+.seg button.on{background:var(--ink);color:var(--deep)}
+#pad{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer;overflow:hidden;
+background:radial-gradient(120% 80% at 50% 110%,rgba(255,255,255,.10),transparent 60%)}
+#pad::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s}
+#pad.flash::after{opacity:.18;transition:none}
+#spm{font:800 clamp(130px,42vw,300px)/.85 'Barlow Condensed',sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#unit{font:600 18px Barlow;color:var(--soft);margin-top:6px}
+#delta{font:800 26px 'Barlow Condensed';min-height:32px;margin-top:6px}
+#hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--soft);font-size:15px;padding:0 16px}
+.hi #spm,.hi #delta{color:var(--buoy)}.ok #spm,.ok #delta{color:var(--ok)}.lo #spm,.lo #delta{color:var(--lo)}
+#stats,#gps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--deep);text-align:center}
+#stats div,#gps div{padding:8px 4px}
+#stats b,#gps b{display:block;font:800 32px/1 'Barlow Condensed';font-variant-numeric:tabular-nums}
+#stats span,#gps span{font-size:13px;color:var(--soft)}
+#chart{display:block;width:100%;height:70px;background:var(--deep)}
+footer{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 12px;background:var(--deep);align-items:center}
+footer label{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;padding:0;font-size:22px}
+#tgt{font:800 28px 'Barlow Condensed';width:2.2em;text-align:center}
+#reset{margin-left:auto;background:rgba(255,107,44,.25)}
+#go{position:absolute;left:16px;right:16px;bottom:64px;min-height:64px;font:800 26px 'Barlow Condensed';background:var(--buoy);color:#fff;border-radius:16px}
+#go[hidden],#sig[hidden],label[hidden]{display:none}
+#sig{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin-top:4px;min-height:20px}
+#sig i{display:block;width:90px;height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+#sig i b{display:block;height:100%;width:0;background:var(--ok)}
+#gps{border-top:1px solid rgba(255,255,255,.08)}
+#gps b{font-size:26px}
+#cw{position:relative;background:var(--deep)}
+#cw .seg{position:absolute;top:4px;right:8px;padding:2px}
+#cw .seg button{min-height:30px;font-size:13px;padding:0 10px}
+#chart{height:90px}
+#msg{font-size:14px;color:var(--buoy);padding:0 16px 8px;background:var(--deep);display:none}
+#msg.show{display:block}
+@media(prefers-reduced-motion:reduce){#pad::after{transition:none}}
+@media(max-height:640px){#cw{display:none}}@media(max-height:560px){#gps{display:none}#spm{font-size:clamp(90px,30vh,200px)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Palades/min</h1>
+<div class="seg" role="group" aria-label="Mode">
+<button id="mAuto" class="on">Auto</button>
+<button id="mTap">Tocar</button>
+</div>
+<button id="wake" title="Mantenir la pantalla encesa">Pantalla</button>
+</header>
+
+<div id="pad" tabindex="0" role="button" aria-label="Toca a cada palada">
+<div id="spm">--</div>
+<div id="unit">palades per minut</div>
+<div id="delta"></div>
+<div id="sig" hidden>Senyal <i><b id="sigb"></b></i> <span id="sigt"></span></div>
+<button id="go">Començar</button>
+<div id="hint"></div>
+</div>
+
+<div id="msg"></div>
+<div id="stats">
+<div><b id="cnt">0</b><span id="cntl">palades</span></div>
+<div><b id="time">0:00</b><span>temps</span></div>
+<div><b id="avg">--</b><span>mitjana</span></div>
+</div>
+<div id="gps">
+<div><b id="dist">0</b><span>metres</span></div>
+<div><b id="split">--</b><span>ritme /500 m</span></div>
+<div><b id="dps">--</b><span>metres/palada</span></div>
+</div>
+<div id="cw"><canvas id="chart" aria-label="Gràfic del ritme o de la ruta"></canvas>
+<div class="seg" role="group" aria-label="Gràfic"><button id="vRate" class="on">Ritme</button><button id="vRoute">Ruta</button></div></div>
+<footer>
+<label>Objectiu
+<span class="step"><button id="tDown" aria-label="Baixar objectiu">−</button><span id="tgt">24</span><button id="tUp" aria-label="Pujar objectiu">+</button></span></label>
+<label>Mitjana de
+<select id="smooth"><option value="1">1 palada</option><option value="2">2 palades</option><option value="3" selected>3 palades</option><option value="5">5 palades</option></select></label>
+<button id="reset">Reiniciar</button>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const TAP_HINT="Toca a qualsevol lloc a cada palada (quan la pala entra a l'aigua)";
+const AUTO_HINT="Deixa el mòbil fix al bot (no a la mà). Detecta el ritme del bot sol, sense tocar res.";
+const S={taps:[],target:24,smooth:3,mode:'auto',series:[],auto:{rate:null,strokes:0,t0:null,last:null}};
+let wakeLock=null,listening=false,view='rate';
+
+/* ---------- GPS: route, metres, split /500 m ---------- */
+const G={pts:[],dist:0,watch:null,last:null,speed:null};
+function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,
+  x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))}
+function onPos(p){
+  const c=p.coords,now=p.timestamp||Date.now();
+  if(c.accuracy>30)return;                                   // too vague
+  const pt=[c.latitude,c.longitude,now];
+  if(!G.last){G.last=pt;G.pts.push(pt);return}
+  const d=hav(G.last,pt);
+  if(d<Math.max(4,c.accuracy*0.5))return;                    // GPS jitter while drifting
+  const dt=(now-G.last[2])/1000;
+  if(dt>0&&d/dt>8)return;                                    // >8 m/s is a glitch, not a boat
+  G.dist+=d;G.speed=c.speed!=null&&c.speed>=0?c.speed:d/dt;G.last=pt;G.pts.push(pt);
+  if(G.pts.length>5000)G.pts.splice(1,1);
+  G.seen=Date.now();render();
+}
+function startGPS(){
+  if(G.watch!=null)return;
+  if(!navigator.geolocation){msg("Aquest mòbil no té GPS disponible al navegador.");return}
+  try{G.watch=navigator.geolocation.watchPosition(onPos,e=>{if(e.code===1)msg("Cal donar permís d'ubicació per comptar els metres.");},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){}
+}
+const split=v=>{if(!v||v<0.5)return'--';const s=500/v;return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')};
+
+const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tapRate(n){const t=S.taps;if(t.length<2)return null;const k=Math.min(n,t.length-1);return 60000*k/(t[t.length-1]-t[t.length-1-k])}
+
+/* ---------- Auto: stroke rate from the boat's acceleration ----------
+   Samples are averaged into 20 Hz buckets. Every second the last 12 s are
+   autocorrelated (all three axes summed, so the phone's orientation does not
+   matter) and the strongest repeat between 14 and 50 strokes/min wins. */
+const HZ=20,WIN=12*HZ,MINL=Math.round(60*HZ/50),MAXL=Math.round(60*HZ/14);
+const buf=[[],[],[]];let acc=[0,0,0],nAcc=0,bucketT=0,lp=null,conf=0;
+
+function onMotion(e){
+  let a=e.acceleration,v;
+  if(a&&a.x!=null)v=[a.x,a.y,a.z];
+  else{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
+    const r=[g.x,g.y,g.z];if(!lp)lp=r.slice();
+    v=r.map((x,i)=>{lp[i]+=0.02*(x-lp[i]);return x-lp[i]})}
+  const now=performance.now();if(!bucketT)bucketT=now;
+  for(let i=0;i<3;i++)acc[i]+=v[i]||0;nAcc++;
+  while(now-bucketT>=1000/HZ){
+    for(let i=0;i<3;i++){buf[i].push(nAcc?acc[i]/nAcc:0);if(buf[i].length>WIN)buf[i].shift()}
+    acc=[0,0,0];nAcc=0;bucketT+=1000/HZ;
+  }
+}
+
+function estimate(sig){            // sig: array of 3 equal-length arrays
+  const n=sig[0].length;if(n<MAXL*2)return null;
+  const x=sig.map(s=>{const m=s.reduce((p,c)=>p+c,0)/n;          // remove mean
+    const d=s.map(c=>c-m);return d.map((c,i)=>(d[i-1]??c)*.25+c*.5+(d[i+1]??c)*.25)}); // light smoothing
+  let r0=0;x.forEach(s=>s.forEach(c=>r0+=c*c));
+  if(r0/n<0.004)return{rate:null,conf:0,still:true};               // boat not moving
+  const ac=[];for(let L=MINL-1;L<=MAXL+1;L++){let s=0;x.forEach(a=>{for(let i=L;i<n;i++)s+=a[i]*a[i-L]});ac[L]=s/r0*n/(n-L)}
+  const pk=[];for(let L=MINL;L<=MAXL;L++)if(ac[L]>ac[L-1]&&ac[L]>=ac[L+1])pk.push(L);
+  if(!pk.length)return{rate:null,conf:0};
+  let bl=pk.reduce((p,L)=>ac[L]>ac[p]?L:p,pk[0]);
+  for(const k of[3,2]){                       // the best repeat may be 2 or 3 strokes long: prefer one stroke
+    const f=pk.find(L=>Math.abs(L-bl/k)<=3&&ac[L]>=0.55*ac[bl]);if(f){bl=f;break}}
+  const best=ac[bl];
+  const a=ac[bl-1],b=ac[bl],c=ac[bl+1],den=a-2*b+c,off=den?0.5*(a-c)/den:0; // sub-sample peak
+  return{rate:60*HZ/(bl+off),conf:best};
+}
+
+function autoTick(){
+  if(S.mode!=='auto'||!listening)return;
+  const r=estimate(buf),A=S.auto,now=Date.now();
+  conf=r?Math.max(0,Math.min(1,r.conf)):0;
+  if(r&&r.rate&&r.conf>0.3){
+    A.rate=A.rate&&Math.abs(r.rate-A.rate)<6?A.rate*.5+r.rate*.5:r.rate;
+    if(!A.t0)A.t0=now;
+    if(A.last)A.strokes+=A.rate*(now-A.last)/60000;
+    A.last=now;A.seen=now;
+    S.series.push([now,A.rate]);if(S.series.length>600)S.series.shift();
+  }else{A.last=null;if(A.seen&&now-A.seen>5000)A.rate=null}
+  const s=$('sigb'),t=$('sigt');
+  s.style.width=Math.round(conf*100)+'%';
+  t.textContent=!buf[0].length?'esperant sensor…':(r&&r.still)?'bot aturat':buf[0].length<MAXL*2?'escoltant…':conf>.5?'bo':conf>.3?'justet':'feble';
+  render();
+}
+
+function render(){
+  const p=$('pad'),auto=S.mode==='auto';
+  let r;
+  if(auto)r=S.auto.rate;
+  else{r=tapRate(S.smooth);if(S.taps.length&&Date.now()-S.taps[S.taps.length-1]>6000)r=null}
+  p.classList.remove('hi','ok','lo');
+  if(r==null){$('spm').textContent='--';$('delta').textContent=''}
+  else{
+    const v=Math.round(r*2)/2,d=v-S.target;
+    $('spm').textContent=Number.isInteger(v)?v:v.toFixed(1);
+    p.classList.add(Math.abs(d)<=1?'ok':d>0?'hi':'lo');
+    $('delta').textContent=Math.abs(d)<=1?'al ritme':(d>0?'+':'')+(Number.isInteger(d)?d:d.toFixed(1))+' vs objectiu';
+  }
+  if(auto){const A=S.auto;
+    $('cnt').textContent=Math.round(A.strokes);$('cntl').textContent='palades (aprox.)';
+    $('time').textContent=A.t0?fmt((Date.now()-A.t0)/1000):'0:00';
+    $('avg').textContent=A.t0&&A.strokes>2?Math.round(A.strokes/((Date.now()-A.t0)/60000)):'--';
+  }else{const t=S.taps;
+    $('cnt').textContent=t.length;$('cntl').textContent='palades';
+    $('time').textContent=t.length?fmt((Date.now()-t[0])/1000):'0:00';
+    $('avg').textContent=t.length>1?Math.round(60000*(t.length-1)/(t[t.length-1]-t[0])):'--';
+  }
+  $('tgt').textContent=S.target;
+  $('dist').textContent=Math.round(G.dist);
+  $('split').textContent=G.seen&&Date.now()-G.seen<10000?split(G.speed):'--';
+  const st=auto?S.auto.strokes:S.taps.length;
+  $('dps').textContent=st>5&&G.dist>20?(G.dist/st).toFixed(1):'--';
+  draw();
+}
+
+function stroke(){
+  const now=Date.now(),t=S.taps;
+  if(t.length&&now-t[t.length-1]<750)return;
+  if(t.length&&now-t[t.length-1]>15000){S.taps=[];S.series=[]}
+  S.taps.push(now);startGPS();
+  const r=tapRate(S.smooth);
+  if(r){S.series.push([now,r]);if(S.series.length>600)S.series.shift()}
+  const p=$('pad');p.classList.add('flash');setTimeout(()=>p.classList.remove('flash'),60);
+  if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+  render();
+}
+
+const cv=$('chart');
+function draw(){
+  const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+  const dpr=devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);
+  if(view==='route')return drawRoute(c,w,h);
+  const s=S.series.slice(-120),lo=Math.min(S.target-8,...s.map(x=>x[1])),hi=Math.max(S.target+8,...s.map(x=>x[1]));
+  const y=v=>h-6-(v-lo)/(hi-lo)*(h-12);
+  c.strokeStyle='rgba(255,255,255,.35)';c.setLineDash([4,4]);c.beginPath();c.moveTo(0,y(S.target));c.lineTo(w,y(S.target));c.stroke();c.setLineDash([]);
+  c.fillStyle='rgba(255,255,255,.6)';c.font='13px Barlow,sans-serif';c.fillText(S.target,4,y(S.target)-4);
+  if(s.length<2)return;
+  c.strokeStyle='#ff6b2c';c.lineWidth=2.5;c.beginPath();
+  s.forEach((p,i)=>{const x=36+i/(s.length-1)*(w-44);i?c.lineTo(x,y(p[1])):c.moveTo(x,y(p[1]))});c.stroke();
+}
+function drawRoute(c,w,h){
+  const p=G.pts;c.fillStyle='rgba(255,255,255,.6)';c.font='13px Barlow,sans-serif';
+  if(p.length<2){c.fillText(G.watch!=null?'Esperant el GPS…':'La ruta apareixerà quan comencis',8,h/2+4);return}
+  const k=Math.cos(p[0][0]*Math.PI/180),xs=p.map(q=>q[1]*k),ys=p.map(q=>q[0]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=10;
+  const sc=Math.min((w-2*pad)/((x1-x0)||1e-9),(h-2*pad)/((y1-y0)||1e-9));
+  const X=i=>pad+(xs[i]-x0)*sc+((w-2*pad)-(x1-x0)*sc)/2,Y=i=>h-pad-(ys[i]-y0)*sc-((h-2*pad)-(y1-y0)*sc)/2;
+  c.strokeStyle='#ff6b2c';c.lineWidth=2.5;c.lineJoin='round';c.beginPath();
+  p.forEach((q,i)=>i?c.lineTo(X(i),Y(i)):c.moveTo(X(i),Y(i)));c.stroke();
+  c.fillStyle='#5fe0b0';c.beginPath();c.arc(X(0),Y(0),4,0,7);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.arc(X(p.length-1),Y(p.length-1),5,0,7);c.fill();
+}
+$('vRate').onclick=()=>{view='rate';$('vRate').classList.add('on');$('vRoute').classList.remove('on');draw()};
+$('vRoute').onclick=()=>{view='route';$('vRoute').classList.add('on');$('vRate').classList.remove('on');draw()};
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+$('pad').addEventListener('pointerdown',e=>{if(S.mode==='tap'){e.preventDefault();stroke()}});
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&S.mode==='tap'&&!e.repeat&&!/SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();stroke()}});
+
+$('tUp').onclick=()=>{S.target=Math.min(50,S.target+1);save();render()};
+$('tDown').onclick=()=>{S.target=Math.max(14,S.target-1);save();render()};
+$('smooth').onchange=e=>{S.smooth=+e.target.value;save();render()};
+let armed=false;
+$('reset').onclick=()=>{
+  if(!armed){armed=true;$('reset').textContent='Segur?';setTimeout(()=>{armed=false;$('reset').textContent='Reiniciar'},2500);return}
+  armed=false;$('reset').textContent='Reiniciar';
+  S.taps=[];S.series=[];S.auto={rate:null,strokes:0,t0:null,last:null};G.pts=[];G.dist=0;G.last=null;G.speed=null;G.seen=null;render();
+};
+function msg(t){const m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t)}
+
+async function startSensor(){
+  try{
+    if(typeof DeviceMotionEvent==='undefined')throw new Error('none');
+    if(DeviceMotionEvent.requestPermission){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw new Error('denied')}
+    if(!listening){addEventListener('devicemotion',onMotion);listening=true}
+    $('go').hidden=true;$('sig').hidden=false;msg('');keepAwake(true);startGPS();
+    setTimeout(()=>{if(listening&&!buf[0].length)msg("El mòbil no envia dades de l'acceleròmetre en aquesta pàgina. Obre la versió instal·lable o fes servir el mode Tocar.")},3000);
+  }catch(e){msg(e.message==='denied'?"Cal donar permís al sensor de moviment. Torna-ho a provar.":"Aquest navegador no té acceleròmetre disponible. Fes servir el mode Tocar.")}
+}
+$('go').onclick=startSensor;
+
+function setMode(m){
+  S.mode=m;$('mTap').classList.toggle('on',m==='tap');$('mAuto').classList.toggle('on',m==='auto');msg('');
+  $('hint').textContent=m==='auto'?AUTO_HINT:TAP_HINT;
+  $('go').hidden=m!=='auto'||listening;$('sig').hidden=m!=='auto'||!listening;
+  $('smooth').parentElement.hidden=m==='auto';
+  try{localStorage.setItem('palades-mode',m)}catch(e){}
+  render();
+}
+$('mTap').onclick=()=>setMode('tap');
+$('mAuto').onclick=()=>setMode('auto');
+
+async function keepAwake(on){
+  try{
+    if(!on){if(wakeLock)await wakeLock.release();wakeLock=null;$('wake').classList.remove('on');return}
+    if(wakeLock)return;
+    wakeLock=await navigator.wakeLock.request('screen');$('wake').classList.add('on');
+    wakeLock.addEventListener('release',()=>{wakeLock=null;$('wake').classList.remove('on')});
+  }catch(e){if(on)msg("Aquest navegador no pot mantenir la pantalla encesa. Allarga el bloqueig automàtic als ajustos del mòbil.")}
+}
+$('wake').onclick=()=>keepAwake(!wakeLock);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&listening)keepAwake(true)});
+
+function save(){try{localStorage.setItem('palades',JSON.stringify({target:S.target,smooth:S.smooth}))}catch(e){}}
+function start(d){
+  let m='auto';
+  try{const p=JSON.parse(localStorage.getItem('palades')||'{}');if(p.target)S.target=p.target;if(p.smooth)S.smooth=p.smooth;m=localStorage.getItem('palades-mode')||'auto'}catch(e){}
+  if(d&&d.taps){S.taps=d.taps;S.series=d.series||[]}
+  $('smooth').value=S.smooth;setMode(m);
+  setInterval(autoTick,1000);setInterval(()=>{if(S.mode==='tap')render()},500);
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.claude?.hot?.snapshot?.(()=>({taps:S.taps,series:S.series}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
