@@ -321,12 +321,13 @@ const AK='palades-acces',UK='palades-provats';
 // Supabase (same project as the sign-up app). Each trial code can be activated on one phone only.
 // The publishable key is meant to be public. Leave empty to check codes on the phone only.
 const SB_URL='https://xartmlkboouikkbmqqwn.supabase.co',SB_KEY='sb_publishable_bFXsMJnTLQMH0XbO490i9g_8UWCWZ_5';
+let netErr='';
 async function activate(h){
-  if(!SB_URL)return'ok';
+  netErr='';if(!SB_URL)return'ok';
   try{
     const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/rpc/activar_prova',{method:'POST',
-      headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({p_hash:h})});
-    if(!r.ok)return'net';
+      headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({p_hash:h})});
+    if(!r.ok){netErr=' (error '+r.status+')';return'net'}
     return(await r.json())===true?'ok':'used';
   }catch(e){return'net'}
 }
@@ -357,7 +358,7 @@ $('gform').addEventListener('submit',async e=>{
     if(!(h in u)){
       $('gmsg').textContent='Comprovant el codi…';
       const st=await activate(h);
-      if(st==='net'){$('gmsg').textContent='Cal connexió a internet per activar el codi. Torna-ho a provar.';return}
+      if(st==='net'){$('gmsg').textContent='Cal connexió a internet per activar el codi. Torna-ho a provar.'+netErr;return}
       if(st==='used'){$('gmsg').textContent='Aquest codi ja s\'ha activat en un altre mòbil. Demana\'n un de nou a SílviaCS.';return}
     }
     u[h]=left;setJ(UK,u);setJ(AK,{trial:h,left});$('gate').hidden=true;
