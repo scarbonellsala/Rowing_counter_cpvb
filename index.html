@@ -4,33 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Comptador de palades</title>
-<meta name="claude:search" content="Comptador de palades per minut per a timoners de rem de banc fix, com el llagut català. Blanc i vermell, amb un peix espasa. Detecta les palades amb l'acceleròmetre del mòbil sense tocar la pantalla, o tocant a cada palada, i mostra el ritme en palades per minut en números grans, amb un objectiu de ritme, cronòmetre, total de palades i un gràfic del ritme. Amb el GPS traça la ruta, compta els metres i calcula el ritme per 500 m i els metres per palada. Semblant a un stroke rate meter o cox box.">
-<meta name="theme-color" content="#c8102e">
+<meta name="claude:search" content="Comptador de palades per minut per a timoners de rem de banc fix, com el llagut català. Vermell, blanc i negre, amb un peix espasa i una franja de la senyera. Detecta les palades amb l'acceleròmetre del mòbil sense tocar la pantalla, o tocant a cada palada, i mostra el ritme en palades per minut en números grans, amb un objectiu de ritme, cronòmetre, total de palades i un gràfic del ritme. Amb el GPS traça la ruta, compta els metres i calcula el ritme per 500 m i els metres per palada. Semblant a un stroke rate meter o cox box.">
+<meta name="theme-color" content="#e2231a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&family=Josefin+Sans:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#fff);--soft:light-dark(#5c5c5c,#b8b8b8);--band:light-dark(#c8102e,#a50d26);--red:light-dark(#c8102e,#ff4d5e);--blue:light-dark(#1572b6,#5fb4f0)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#fff);--soft:light-dark(#5c5c5c,#b8b8b8);--band:#e2231a;--black:#141414;--red:light-dark(#e2231a,#ff4d4d);--blue:light-dark(#1572b6,#5fb4f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
-header,#stats,#gps,#cw,footer,#msg{background:var(--band);color:#fff}
+header{background:var(--band);color:#fff}
+#stats,#gps,#cw,footer,#msg{background:var(--black);color:#fff}
+#flag{height:10px;flex:none;background:repeating-linear-gradient(-45deg,#f6c400 0 7px,#e2231a 7px 14px)}
 header{display:flex;align-items:center;gap:8px;padding:10px 16px}
 header img{height:26px;width:auto}
-h1{font:800 22px/1.05 'Barlow Condensed',sans-serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:440px){h1{visibility:hidden}}
+h1{font:700 21px/1.05 'Josefin Sans','Barlow',sans-serif;letter-spacing:.02em;padding-top:3px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){h1{visibility:hidden}}
 button,select{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:2px solid transparent;padding:0 14px;color:#fff;background:rgba(255,255,255,.16);cursor:pointer}
 select option{color:#141414}
 button:focus-visible,select:focus-visible,#pad:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-button.on{background:#fff;color:#c8102e}
+button.on{background:#fff;color:#e2231a}
 .seg{display:flex;background:rgba(0,0,0,.22);border-radius:12px;padding:3px}
 .seg button{background:none;min-height:38px;padding:0 12px}
-.seg button.on{background:#fff;color:#c8102e}
+.seg button.on{background:#fff;color:#e2231a}
 #pad{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer;overflow:hidden}
 #pad::after{content:"";position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none;transition:opacity .25s}
 #pad.flash::after{opacity:.15;transition:none}
@@ -42,7 +44,7 @@ button.on{background:#fff;color:#c8102e}
 #stats,#gps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
 #stats div,#gps div{padding:8px 4px}
 #stats b,#gps b{display:block;font:800 32px/1 'Barlow Condensed';font-variant-numeric:tabular-nums}
-#stats span,#gps span{font-size:13px;color:rgba(255,255,255,.82)}
+#stats span,#gps span{font-size:13px;color:rgba(255,255,255,.75)}
 #gps{border-top:1px solid rgba(255,255,255,.2)}
 #gps b{font-size:26px}
 #cw{position:relative;border-top:1px solid rgba(255,255,255,.2)}
@@ -68,7 +70,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 </head>
 <body>
 <header>
-<img src="fish.png" alt="" width="56" height="26"><h1>Palades/min</h1>
+<img src="fish.png" alt="" width="56" height="26"><h1>PATÍ VELA</h1>
 <div class="seg" role="group" aria-label="Mode">
 <button id="mAuto" class="on">Auto</button>
 <button id="mTap">Tocar</button>
@@ -85,6 +87,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <div id="hint"></div>
 </div>
 
+<div id="flag"></div>
 <div id="msg"></div>
 <div id="stats">
 <div><b id="cnt">0</b><span id="cntl">palades</span></div>
@@ -249,7 +252,7 @@ function draw(){
   c.strokeStyle='rgba(255,255,255,.55)';c.setLineDash([4,4]);c.beginPath();c.moveTo(0,y(S.target));c.lineTo(w,y(S.target));c.stroke();c.setLineDash([]);
   c.fillStyle='rgba(255,255,255,.85)';c.font='13px Barlow,sans-serif';c.fillText(S.target,4,y(S.target)-4);
   if(s.length<2)return;
-  c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();
+  c.strokeStyle='#ff3b30';c.lineWidth=3;c.beginPath();
   s.forEach((p,i)=>{const x=36+i/(s.length-1)*(w-44);i?c.lineTo(x,y(p[1])):c.moveTo(x,y(p[1]))});c.stroke();
 }
 function drawRoute(c,w,h){
@@ -259,9 +262,9 @@ function drawRoute(c,w,h){
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=10;
   const sc=Math.min((w-2*pad)/((x1-x0)||1e-9),(h-2*pad)/((y1-y0)||1e-9));
   const X=i=>pad+(xs[i]-x0)*sc+((w-2*pad)-(x1-x0)*sc)/2,Y=i=>h-pad-(ys[i]-y0)*sc-((h-2*pad)-(y1-y0)*sc)/2;
-  c.strokeStyle='#fff';c.lineWidth=2.5;c.lineJoin='round';c.beginPath();
+  c.strokeStyle='#ff3b30';c.lineWidth=3;c.lineJoin='round';c.beginPath();
   p.forEach((q,i)=>i?c.lineTo(X(i),Y(i)):c.moveTo(X(i),Y(i)));c.stroke();
-  c.fillStyle='#141414';c.beginPath();c.arc(X(0),Y(0),4,0,7);c.fill();
+  c.fillStyle='#f6c400';c.beginPath();c.arc(X(0),Y(0),4,0,7);c.fill();
   c.fillStyle='#fff';c.beginPath();c.arc(X(p.length-1),Y(p.length-1),5,0,7);c.fill();
 }
 $('vRate').onclick=()=>{view='rate';$('vRate').classList.add('on');$('vRoute').classList.remove('on');draw()};
