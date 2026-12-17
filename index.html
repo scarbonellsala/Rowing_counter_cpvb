@@ -318,6 +318,18 @@ function msg(t){const m=$('msg');m.textContent=t||'';m.classList.toggle('show',!
 /* ---------- Access codes: owner = unlimited, trial = 3 sessions per device ---------- */
 const SALT='cpvb-palades-',OWNER=["0abda8f75ac92499889a6b40f307c80e14c84020fbbfd2dcf21fcfb73809155b"],TRIAL=["1e5be4727274e503f149603f93907159e1a75dd1d3af2bb16a40202cb378f986", "e2f5f585adb0319e7839d955d2338b57bdf0841bbc7d5de4e7a352de24194ea9", "0ee4309019be21916df615a1c459cc81bed82ccb89198ce6af1040d4fcb3727f", "d7f46b2fcf5686b94e65b6cf638bc1e3c15d959b241198f105404b4f357319b7", "f83e6916d3005afee518c5b4c67d5864c350c96adf31712866bb8e3e7bb89a1c", "fea0c6bfe80f8a1fdd732f887343870f2645e97a34d478ee5b8ba534b9e4b1b4", "54ea722e6c0dcdb5b446bc0178e5da224a58101ae56c9e4a22dd70ba90c95875", "b719867abde67ef03b4919f18147a4f80441d0237188d5cfac7ef25243670324", "bd8e22ab4b8dc6bb6d97e86caf25c76d5da4e71be6e43d1c8679e3ae36a569dc", "615cba9ff1384d1489224d093777e5ff13117d10277d2b3d21869d9dde6d5a80"],TRIES=3;
 const AK='palades-acces',UK='palades-provats';
+// Supabase (same project as the sign-up app). Each trial code can be activated on one phone only.
+// The publishable key is meant to be public. Leave empty to check codes on the phone only.
+const SB_URL='',SB_KEY='';
+async function activate(h){
+  if(!SB_URL)return'ok';
+  try{
+    const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/rpc/activar_prova',{method:'POST',
+      headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({p_hash:h})});
+    if(!r.ok)return'net';
+    return(await r.json())===true?'ok':'used';
+  }catch(e){return'net'}
+}
 const getJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const setJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -342,6 +354,12 @@ $('gform').addEventListener('submit',async e=>{
   if(TRIAL.includes(h)){
     const u=getJ(UK,{}),left=h in u?u[h]:TRIES;
     if(left<=0){$('gmsg').textContent='Aquest codi ja s\'ha fet servir '+TRIES+' cops en aquest mòbil.';return}
+    if(!(h in u)){
+      $('gmsg').textContent='Comprovant el codi…';
+      const st=await activate(h);
+      if(st==='net'){$('gmsg').textContent='Cal connexió a internet per activar el codi. Torna-ho a provar.';return}
+      if(st==='used'){$('gmsg').textContent='Aquest codi ja s\'ha activat en un altre mòbil. Demana\'n un de nou a SílviaCS.';return}
+    }
     u[h]=left;setJ(UK,u);setJ(AK,{trial:h,left});$('gate').hidden=true;
     msg('Codi de prova acceptat: tens '+left+' sessions.');return;
   }
