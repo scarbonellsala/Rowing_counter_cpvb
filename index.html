@@ -22,10 +22,12 @@ padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-in
 header{background:var(--band);color:#fff}
 #stats,#gps,#cw,footer,#msg{background:var(--black);color:#fff}
 #flag{height:10px;flex:none;background:repeating-linear-gradient(-45deg,#f6c400 0 7px,#e2231a 7px 14px)}
-header{display:flex;align-items:center;gap:8px;padding:10px 16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 16px 10px}
+#brand{display:flex;align-items:center;gap:10px;flex:1 1 100%}
+#cpvb{width:40px;height:40px;margin-left:auto}
+#pad{padding-bottom:58px}
 header img{height:26px;width:auto}
-h1{font:700 21px/1.05 'Josefin Sans','Barlow',sans-serif;letter-spacing:.02em;padding-top:3px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:420px){h1{visibility:hidden}}
+h1{font:700 clamp(14px,4.1vw,21px)/1.05 'Josefin Sans','Barlow',sans-serif;letter-spacing:.02em;padding-top:3px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button,select{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:2px solid transparent;padding:0 14px;color:#fff;background:rgba(255,255,255,.16);cursor:pointer}
 select option{color:#141414}
 button:focus-visible,select:focus-visible,#pad:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -36,7 +38,7 @@ button.on{background:#fff;color:#e2231a}
 #pad{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer;overflow:hidden}
 #pad::after{content:"";position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none;transition:opacity .25s}
 #pad.flash::after{opacity:.15;transition:none}
-#spm{font:800 clamp(130px,42vw,300px)/.85 'Barlow Condensed',sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#spm{font:800 clamp(90px,min(42vw,26vh),300px)/.85 'Barlow Condensed',sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 #unit{font:600 18px Barlow;color:var(--soft);margin-top:6px}
 #delta{font:800 26px 'Barlow Condensed';min-height:32px;margin-top:6px}
 #hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--soft);font-size:15px;padding:0 16px}
@@ -70,11 +72,12 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 </head>
 <body>
 <header>
-<img src="fish.png" alt="" width="56" height="26"><h1>PATÍ VELA</h1>
+<div id="brand"><img src="fish.png" alt="" width="56" height="26"><h1>CLUB PATÍ VELA BARCELONA</h1></div>
 <div class="seg" role="group" aria-label="Mode">
 <button id="mAuto" class="on">Auto</button>
 <button id="mTap">Tocar</button>
 </div>
+<img id="cpvb" src="cpvb.png" alt="C.P.V.B" width="40" height="40">
 <button id="wake" title="Mantenir la pantalla encesa">Pantalla</button>
 </header>
 
