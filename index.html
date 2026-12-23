@@ -209,10 +209,10 @@ const running=()=>S.st==='run';
 
 /* ---------- recording ---------- */
 let rec=null;
-function newRec(){rec={start:new Date(),sec:[],raw:[],lastRaw:0}}
+function newRec(){rec={start:new Date(),t0:performance.now(),sec:[],raw:[],lastRaw:0}}
 
 /* ---------- GPS: route, metres, split /500 m ---------- */
-const G={pts:[],dist:0,watch:null,last:null,speed:null,seen:null};
+const G={pts:[],dist:0,watch:null,last:null,speed:null,seen:null,cum:[]};
 function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,
   x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))}
 function onPos(p){
@@ -220,12 +220,14 @@ function onPos(p){
   G.fix=[c.latitude,c.longitude,c.accuracy];
   if(!running()||c.accuracy>30)return;
   const pt=[c.latitude,c.longitude,now];
-  if(!G.last){G.last=pt;G.pts.push(pt);return}
+  if(!G.last){G.last=pt;G.pts.push(pt);G.cum=[[now,G.dist]];return}
   const d=hav(G.last,pt);
   if(d<Math.max(4,c.accuracy*0.5))return;
   const dt=(now-G.last[2])/1000;
   if(dt>0&&d/dt>8)return;
-  G.dist+=d;G.speed=c.speed!=null&&c.speed>=0?c.speed:d/dt;G.last=pt;G.pts.push(pt);
+  G.dist+=d;G.last=pt;G.pts.push(pt);G.cum.push([now,G.dist]);
+  while(G.cum.length>2&&now-G.cum[1][0]>=10000)G.cum.shift();
+  const f=G.cum[0];G.speed=now>f[0]?(G.dist-f[1])/((now-f[0])/1000):null;
   if(G.pts.length>8000)G.pts.splice(1,1);
   G.seen=Date.now();
 }
@@ -242,7 +244,7 @@ function onMotion(e){
   const a=e.acceleration,g=e.accelerationIncludingGravity,t=performance.now();
   const A=a&&a.x!=null?[a.x,a.y,a.z]:null,Gv=g&&g.x!=null?[g.x,g.y,g.z]:null;
   det.add(t,A,Gv);
-  if(rec&&t-rec.lastRaw>=40){rec.lastRaw=t;rec.raw.push([Math.round(S.act/10)/100,...(A||[NaN,NaN,NaN]),...(Gv||[NaN,NaN,NaN])].map(v=>Number.isFinite(v)?+v.toFixed(3):''))}
+  if(rec&&t-rec.lastRaw>=40){rec.lastRaw=t;rec.raw.push([Math.round((t-rec.t0)/10)/100,...(A||[NaN,NaN,NaN]),...(Gv||[NaN,NaN,NaN])].map(v=>Number.isFinite(v)?+v.toFixed(3):''))}
 }
 
 /* ---------- series ---------- */
@@ -319,7 +321,7 @@ $('poff').onclick=()=>{prog=null;steps=[];P={on:false};setJ('palades-prog',null)
 function begin(){
   if(!useSession())return false;
   unlockAudio();newRec();det.reset();S.strokes=0;S.act=0;S.lastT=performance.now();S.series=[];S.taps=[];S.rate=null;
-  G.pts=[];G.dist=0;G.last=null;G.speed=null;G.seen=null;
+  G.pts=[];G.dist=0;G.last=null;G.speed=null;G.seen=null;G.cum=[];
   S.st='run';startGPS();keepAwake(true);progStart();
   $('go').hidden=true;$('ctl').hidden=false;$('pad').classList.add('live');$('pause').textContent='Pausa';$('sig').hidden=S.mode!=='auto';
   render();return true;
@@ -372,7 +374,7 @@ function files(){
 ${rec.sec.filter(r=>r[9]!=null).map(r=>`<trkpt lat="${r[9]}" lon="${r[10]}"><time>${new Date(rec.start.getTime()+r[13]).toISOString()}</time>${r[2]!=null?`<extensions><gpxtpx:TrackPointExtension><gpxtpx:cad>${Math.round(r[2])}</gpxtpx:cad></gpxtpx:TrackPointExtension></extensions>`:''}</trkpt>`).join('\n')}
 </trkseg></trk></gpx>`;
   out.push(new File([gpx],base+'.gpx',{type:'application/gpx+xml'}));
-  if(rec.raw.length)out.push(new File(['temps_s,ax,ay,az,gx,gy,gz\n'+rec.raw.map(r=>r.join(',')).join('\n')],base+'-sensor.csv',{type:'text/csv'}));
+  if(rec.raw.length)out.push(new File(['temps_rellotge_s,ax,ay,az,gx,gy,gz\n'+rec.raw.map(r=>r.join(',')).join('\n')],base+'-sensor.csv',{type:'text/csv'}));
   return out;
 }
 $('share').onclick=async()=>{
@@ -389,7 +391,9 @@ function tick(){
   if(running()){
     const dt=now-S.lastT;S.act+=dt;S.lastT=now;
     if(S.mode==='auto'){
-      const r=det.tick(S.target);
+      let r=det.tick(S.target);
+      S.drift=G.seen&&Date.now()-G.seen<15000&&G.speed!=null&&G.speed<0.5;
+      if(S.drift)r=null;
       if(r){S.rate=r;S.strokes+=r*dt/60000;S.series.push([Date.now(),r]);if(S.series.length>900)S.series.shift()}else S.rate=null;
     }else{
       S.rate=tapRate(S.smooth);if(S.taps.length&&Date.now()-S.taps[S.taps.length-1]>6000)S.rate=null;
@@ -425,7 +429,7 @@ function render(){
   const pt=progText();$('prog').textContent=pt;$('prog').hidden=!pt;
   if(S.mode==='auto'&&listening){
     $('sigb').style.width=Math.round(det.conf*100)+'%';
-    $('sigt').textContent=det.warming?'escoltant…':det.still?'bot aturat':det.conf>.5?'bo':det.conf>.3?'justet':'feble';
+    $('sigt').textContent=det.warming?'escoltant…':det.still||S.drift?'bot aturat':det.conf>.5?'bo':det.conf>.3?'justet':'feble';
   }
   draw();
 }
