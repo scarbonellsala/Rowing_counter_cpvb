@@ -291,7 +291,7 @@ function buildSteps(p){
 }
 function progStart(){P={on:!!steps.length,i:0,t0:S.act,d0:G.dist,done:false};if(P.on)enterStep(true)}
 function enterStep(first){const st=steps[P.i];if(st.r){S.target=st.r}
-  beep(1,660,.6);say(st.rest?'Descans':(first?'Comencem, a ':'Ara, ')+st.r)}
+  beep(1,660,.6);sayL(st.rest?'Descans':(first?'Comencem, a ':'Ara, ')+st.r)}
 /* how many strokes are left in this step (estimate from the current rate) */
 function strokesLeft(){
   const st=steps[P.i],el=st.k==='t'?(S.act-P.t0)/1000:G.dist-P.d0,left=st.v-el;
@@ -303,10 +303,10 @@ function progTick(){
   const st=steps[P.i],el=st.k==='t'?(S.act-P.t0)/1000:G.dist-P.d0,left=st.v-el,nx=steps[P.i+1];
   const sl=strokesLeft();P.sl=sl;
   // 5 strokes before a change: warning sound (and voice)
-  if(nx&&!P.warned&&sl<=5.5&&left>0){P.warned=true;beep(3,990,.12);say('Cinc palades'+(nx.rest?', i descans':', a '+nx.r))}
-  if(!nx&&!P.warned&&sl<=5.5&&left>0){P.warned=true;beep(3,990,.12);say('Cinc palades i acabem')}
+  if(nx&&!P.warned&&sl<=5.5&&left>0){P.warned=true;beep(3,990,.18);sayL('Cinc palades'+(nx.rest?', i descans':', a '+nx.r))}
+  if(!nx&&!P.warned&&sl<=5.5&&left>0){P.warned=true;beep(3,990,.18);sayL('Cinc palades i acabem')}
   if(left<=0){P.i++;P.t0=S.act;P.d0=G.dist;P.warned=false;
-    if(P.i>=steps.length){P.done=true;beep(3,660,.4);say('Entrenament acabat. Molt bé!');return}
+    if(P.i>=steps.length){P.done=true;beep(3,660,.4);sayL('Entrenament acabat. Molt bé!');return}
     enterStep()}
 }
 function progText(){
@@ -317,6 +317,7 @@ function progText(){
   if(P.warned&&running()){const n=Math.max(1,Math.ceil(P.sl||0));return n+' palad'+(n>1?'es':'a')+' → '+(nx?(nx.rest?'descans':nx.r):'fi')}
   return (st.rest?'Descans':st.label+' · a '+st.r)+' · queda '+(st.k==='t'?fmt(left):Math.round(left)+' m')+(nx?'  →  '+(nx.rest?'descans':nx.r):'');
 }
+function sayL(t){setTimeout(()=>say(t),1000)}
 function say(t){
   if(!voiceOn||!('speechSynthesis' in window))return;
   try{const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();
@@ -324,10 +325,17 @@ function say(t){
     u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function beep(n=1,f=880,d=.15){
-  try{navigator.vibrate&&navigator.vibrate(Array(n).fill([200,120]).flat())}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(Array(n).fill([Math.round(d*1000)+100,120]).flat())}catch(e){}
   if(!audio)return;
-  try{for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.25;
-    o.frequency.value=f;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)}}catch(e){}
+  try{
+    // loud: square waves near 2-3 kHz (where phone speakers are loudest), through a compressor at full gain
+    if(!audio._out){const c=audio.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=12;const m=audio.createGain();m.gain.value=1;c.connect(m).connect(audio.destination);audio._out=c}
+    const F=f*3;
+    for(let i=0;i<n;i++){const t=audio.currentTime+i*(d+.12);
+      [1,1.5].forEach(k=>{const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=F*k;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.01);g.gain.setValueAtTime(.9,t+d-.03);g.gain.linearRampToValueAtTime(0,t+d);
+        o.connect(g).connect(audio._out);o.start(t);o.stop(t+d+.02)})}
+  }catch(e){}
 }
 function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}}
 
