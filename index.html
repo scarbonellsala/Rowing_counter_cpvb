@@ -105,7 +105,14 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 #map .leaflet-control-attribution{font-size:10px}
 #last{position:absolute;left:16px;right:16px;bottom:136px;min-height:44px;background:var(--black);color:#fff}#last[hidden]{display:none}
 #dl{display:flex;flex-direction:column;gap:6px}#dl a{color:#fff}
-#presets button{font-size:14px;min-height:40px}
+.ov h3{font:700 16px Barlow,sans-serif;margin:6px 0 -4px;opacity:.85}
+.plist{display:flex;flex-direction:column;gap:6px}
+.plist .pi{display:flex;gap:6px}.plist .pi>button:first-child{flex:1;text-align:left;padding:8px 12px;line-height:1.25;min-height:52px}
+.plist .pi>button:first-child small{display:block;font-weight:400;font-size:13px;opacity:.75}
+.plist .pi.sel>button:first-child{background:#fff;color:#141414}
+.plist .del{width:44px;padding:0;font-size:20px}
+.ov .nm input{flex:1;width:auto}.ov .chk input{width:22px;min-height:22px}
+#pad.warn #prog{background:#f6c400;color:#141414;font-size:22px}
 @media(prefers-reduced-motion:reduce){#pad::after{transition:none}}
 @media(max-height:760px){#cw{display:none}}@media(max-height:560px){#gps{display:none}#spm{font-size:clamp(90px,30vh,200px)}}
 </style>
@@ -161,18 +168,25 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 
 <div id="ped" class="ov" hidden>
 <div class="box">
-<h2>Sèries</h2>
-<p class="note">Cada tram canvia l'objectiu sol i sona un avís.</p>
-<div class="row wrap" id="presets"></div>
+<h2>Entrenaments</h2>
+<p class="note">Tria'n un de fet o fes-te el teu. Cada tram canvia l'objectiu sol, i 5 palades abans del canvi sona un avís.</p>
+<h3>Preparats</h3>
+<div id="presets" class="plist"></div>
+<h3 id="mineh">Els meus</h3>
+<div id="mine" class="plist"></div>
+<h3>Trams</h3>
+<label class="nm">Nom <input id="pname" placeholder="El meu entrenament" maxlength="40"></label>
 <div id="blocks"></div>
 <button id="addb">+ Afegir tram</button>
 <div class="row wrap">
 <label>Repeticions <input id="reps" type="number" min="1" max="20" inputmode="numeric"></label>
 <label>Descans entre repeticions <input id="rest" placeholder="2:00" inputmode="numeric"></label>
 </div>
+<label class="chk"><input id="voice" type="checkbox"> Avisos amb veu ("cinc palades", "ara, 26")</label>
 <p id="ptot" class="note"></p>
+<div class="row"><button id="psave">Desar als meus</button></div>
 <div class="row"><button id="puse" class="big">Fer servir</button></div>
-<div class="row"><button id="poff">Sense sèries</button><button id="px">Tancar</button></div>
+<div class="row"><button id="poff">Sense entrenament</button><button id="px">Tancar</button></div>
 </div>
 </div>
 
@@ -195,7 +209,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <span class="step"><button id="tDown" aria-label="Baixar objectiu">−</button><span id="tgt">26</span><button id="tUp" aria-label="Pujar objectiu">+</button></span></label>
 <label id="smoothl">Mitjana de
 <select id="smooth"><option value="1">1 palada</option><option value="2">2 palades</option><option value="3" selected>3 palades</option><option value="5">5 palades</option></select></label>
-<button id="series">Sèries</button>
+<button id="series">Entrenaments</button>
 <small id="by">by SílviaCS</small>
 </footer>
 
@@ -253,13 +267,20 @@ function onMotion(e){
 }
 
 /* ---------- series ---------- */
+const T=(m,s=0)=>m*60+s,B=(v,r,k='t')=>({k,v,r});
 const PRESETS=[
- {name:"3×5' a 24",p:{blocks:[{k:'t',v:300,r:24}],reps:3,rest:120}},
- {name:"Piràmide 20-24-28-24-20",p:{blocks:[20,24,28,24,20].map(r=>({k:'t',v:60,r})),reps:1,rest:0}},
- {name:"8×250 m a 30",p:{blocks:[{k:'m',v:250,r:30}],reps:8,rest:60}},
- {name:"4×(2' a 22 + 1' a 30)",p:{blocks:[{k:'t',v:120,r:22},{k:'t',v:60,r:30}],reps:4,rest:90}},
+ {name:"Piràmide de ritme",d:"20-22-24-26-24-22-20, 1' cada ritme · 2 vegades, 2' de descans",
+  p:{blocks:[20,22,24,26,24,22,20].map(r=>B(T(1),r)),reps:2,rest:T(2)}},
+ {name:"Piràmide de temps",d:"1'-2'-3'-2'-1' a 26, amb 1' suau a 20 entre trams",
+  p:{blocks:[B(T(1),26),B(T(1),20),B(T(2),26),B(T(1),20),B(T(3),26),B(T(1),20),B(T(2),26),B(T(1),20),B(T(1),26)],reps:1,rest:0}},
+ {name:"Canvis de ritme",d:"3' a 20 + 2' a 24 + 1' a 28 · 3 vegades, 2' de descans",
+  p:{blocks:[B(T(3),20),B(T(2),24),B(T(1),28)],reps:3,rest:T(2)}},
+ {name:"Fondo",d:"3 × 8' a 20, 2' de descans",
+  p:{blocks:[B(T(8),20)],reps:3,rest:T(2)}},
+ {name:"Sèries curtes",d:"1' fort a 28 + 1' suau a 20 · 6 vegades",
+  p:{blocks:[B(T(1),28),B(T(1),20)],reps:6,rest:0}},
 ];
-let prog=null,steps=[],P={on:false,i:0,t0:0,d0:0,done:false};
+let prog=null,steps=[],P={on:false,i:0,t0:0,d0:0,done:false},voiceOn=true;
 function buildSteps(p){
   const s=[];if(!p)return s;
   for(let r=0;r<p.reps;r++){
@@ -268,23 +289,39 @@ function buildSteps(p){
   }
   return s;
 }
-function progStart(){P={on:!!steps.length,i:0,t0:S.act,d0:G.dist,done:false};if(P.on)enterStep()}
-function enterStep(){const st=steps[P.i];if(st.r){S.target=st.r}beep(st.rest?1:2)}
+function progStart(){P={on:!!steps.length,i:0,t0:S.act,d0:G.dist,done:false};if(P.on)enterStep(true)}
+function enterStep(first){const st=steps[P.i];if(st.r){S.target=st.r}
+  beep(1,660,.6);say(st.rest?'Descans':(first?'Comencem, a ':'Ara, ')+st.r)}
+/* how many strokes are left in this step (estimate from the current rate) */
+function strokesLeft(){
+  const st=steps[P.i],el=st.k==='t'?(S.act-P.t0)/1000:G.dist-P.d0,left=st.v-el;
+  if(st.k==='t'){const r=S.rate||st.r||S.target;return left*r/60}
+  const st2=S.mode==='auto'?S.strokes:S.taps.length,mps=st2>10&&G.dist>50?G.dist/st2:5.5;return left/mps;
+}
 function progTick(){
   if(!P.on||P.done)return;
-  const st=steps[P.i],el=st.k==='t'?(S.act-P.t0)/1000:G.dist-P.d0;
-  const left=st.v-el;
-  if(st.k==='t'&&left<=3.5&&left>0.5&&Math.ceil(left)!==P.cd){P.cd=Math.ceil(left);beep(1,440,.08)}
-  if(left<=0){P.i++;P.t0=S.act;P.d0=G.dist;P.cd=null;
-    if(P.i>=steps.length){P.done=true;beep(3);return}
+  const st=steps[P.i],el=st.k==='t'?(S.act-P.t0)/1000:G.dist-P.d0,left=st.v-el,nx=steps[P.i+1];
+  const sl=strokesLeft();P.sl=sl;
+  // 5 strokes before a change: warning sound (and voice)
+  if(nx&&!P.warned&&sl<=5.5&&left>0){P.warned=true;beep(3,990,.12);say('Cinc palades'+(nx.rest?', i descans':', a '+nx.r))}
+  if(!nx&&!P.warned&&sl<=5.5&&left>0){P.warned=true;beep(3,990,.12);say('Cinc palades i acabem')}
+  if(left<=0){P.i++;P.t0=S.act;P.d0=G.dist;P.warned=false;
+    if(P.i>=steps.length){P.done=true;beep(3,660,.4);say('Entrenament acabat. Molt bé!');return}
     enterStep()}
 }
 function progText(){
   if(!P.on)return'';
-  if(P.done)return'Sèries acabades ✓';
+  if(P.done)return'Entrenament acabat ✓';
   const st=steps[P.i],el=st.k==='t'?(S.act-P.t0)/1000:G.dist-P.d0,left=Math.max(0,st.v-el);
   const nx=steps[P.i+1];
+  if(P.warned&&running()){const n=Math.max(1,Math.ceil(P.sl||0));return n+' palad'+(n>1?'es':'a')+' → '+(nx?(nx.rest?'descans':nx.r):'fi')}
   return (st.rest?'Descans':st.label+' · a '+st.r)+' · queda '+(st.k==='t'?fmt(left):Math.round(left)+' m')+(nx?'  →  '+(nx.rest?'descans':nx.r):'');
+}
+function say(t){
+  if(!voiceOn||!('speechSynthesis' in window))return;
+  try{const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();
+    const v=vs.find(v=>/^ca/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}else u.lang='ca-ES';
+    u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function beep(n=1,f=880,d=.15){
   try{navigator.vibrate&&navigator.vibrate(Array(n).fill([200,120]).flat())}catch(e){}
@@ -310,16 +347,39 @@ function edRead(){
 }
 function edTotal(){const p=edRead(),t=p.blocks.filter(b=>b.k==='t').reduce((s,b)=>s+b.v,0)*p.reps+p.rest*(p.reps-1),m=p.blocks.filter(b=>b.k==='m').reduce((s,b)=>s+b.v,0)*p.reps;
   $('ptot').textContent=p.blocks.length?'Total: '+(t?fmt(t)+' min':'')+(t&&m?' + ':'')+(m?m+' m':''):'Afegeix almenys un tram.'}
-$('presets').innerHTML=PRESETS.map((x,i)=>`<button data-p="${i}">${x.name}</button>`).join('');
-$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(b)edRows(JSON.parse(JSON.stringify(PRESETS[b.dataset.p].p)))};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dur(p){const t=p.blocks.filter(b=>b.k==='t').reduce((s,b)=>s+b.v,0)*p.reps+p.rest*(p.reps-1),m=p.blocks.filter(b=>b.k==='m').reduce((s,b)=>s+b.v,0)*p.reps;
+  return(t?fmt(t)+' min':'')+(t&&m?' + ':'')+(m?m+' m':'')}
+let mine=[];
+function lists(){
+  const sel=prog&&prog.name;
+  $('presets').innerHTML=PRESETS.map((x,i)=>`<div class="pi${sel===x.name?' sel':''}"><button data-p="${i}">${esc(x.name)} · ${dur(x.p)}<small>${esc(x.d)}</small></button></div>`).join('');
+  $('mine').innerHTML=mine.map((x,i)=>`<div class="pi${sel===x.name?' sel':''}"><button data-m="${i}">${esc(x.name)} · ${dur(x)}<small>${x.blocks.map(b=>(b.k==='t'?fmt(b.v):b.v+' m')+' a '+b.r).join(' + ')}${x.reps>1?' · '+x.reps+' vegades':''}</small></button><button class="del" data-d="${i}" aria-label="Esborrar ${esc(x.name)}">×</button></div>`).join('')||'<p class="note">Encara no n\'has desat cap.</p>';
+}
+function load(p,name){edRows(JSON.parse(JSON.stringify(p)));$('pname').value=name||'';
+  document.querySelectorAll('.plist .pi').forEach(d=>d.classList.toggle('sel',d.textContent.startsWith(name+' ')))}
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(b){const x=PRESETS[b.dataset.p];load(x.p,x.name)}};
+let delArm=null;
+$('mine').onclick=e=>{
+  const d=e.target.closest('[data-d]');
+  if(d){const i=+d.dataset.d;if(delArm!==i){delArm=i;d.textContent='?';setTimeout(()=>{delArm=null;lists()},2500);return}
+    mine.splice(i,1);setJ('palades-mine',mine);delArm=null;lists();return}
+  const b=e.target.closest('[data-m]');if(b){const x=mine[b.dataset.m];load(x,x.name)}
+};
+$('psave').onclick=()=>{const p=edRead();if(!p.blocks.length){edTotal();return}
+  const name=($('pname').value||'').trim()||'El meu entrenament '+(mine.length+1);p.name=name;
+  const i=mine.findIndex(x=>x.name===name);if(i>=0)mine[i]=p;else mine.push(p);setJ('palades-mine',mine);lists();
+  $('ptot').textContent='Desat a "Els meus" ✓'};
+$('voice').onchange=e=>{voiceOn=e.target.checked;setJ('palades-veu',voiceOn);if(voiceOn){unlockAudio();say('Avisos amb veu activats')}};
 $('addb').onclick=()=>{const p=edRead();const l=p.blocks[p.blocks.length-1]||{k:'t',v:60,r:S.target};p.blocks.push({...l});edRows(p)};
 $('blocks').onclick=e=>{if(e.target.classList.contains('bx')){const p=edRead(),i=+e.target.closest('.blk').dataset.i;p.blocks.splice(i,1);edRows(p)}};
 $('ped').addEventListener('input',edTotal);
-$('series').onclick=()=>{edRows(prog||JSON.parse(JSON.stringify(PRESETS[0].p)));$('ped').hidden=false};
+$('series').onclick=()=>{lists();if(prog)load(prog,prog.name);else load(PRESETS[0].p,PRESETS[0].name);$('voice').checked=voiceOn;$('ped').hidden=false};
 $('px').onclick=()=>$('ped').hidden=true;
-$('puse').onclick=()=>{const p=edRead();if(!p.blocks.length){edTotal();return}prog=p;setJ('palades-prog',p);steps=buildSteps(p);$('ped').hidden=true;
+$('puse').onclick=()=>{const p=edRead();if(!p.blocks.length){edTotal();return}p.name=($('pname').value||'').trim()||'Entrenament';
+  prog=p;setJ('palades-prog',p);steps=buildSteps(p);$('ped').hidden=true;unlockAudio();
   if(running()||S.st==='pause')progStart();else{P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r}
-  $('series').classList.add('on');render()};
+  $('series').classList.add('on');msg('Entrenament: '+p.name+' ('+dur(p)+'). Comença quan premis Començar.');render()};
 $('poff').onclick=()=>{prog=null;steps=[];P={on:false};setJ('palades-prog',null);$('series').classList.remove('on');$('ped').hidden=true;render()};
 
 /* ---------- session ---------- */
@@ -356,7 +416,7 @@ function showSummary(){
   const T=totals();
   const it=[['temps',fmt(T.time)],['metres',Math.round(T.dist)],['palades',Math.round(T.strokes)],['ritme mitjà',T.avg?T.avg.toFixed(1):'--'],['/500 m mitjà',T.split?fmt(T.split):'--'],['metres/palada',T.dps?T.dps.toFixed(1):'--']];
   $('sumg').innerHTML=it.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
-  $('sumprog').textContent=P.on?(P.done?'Sèries completades ✓':'Sèries: arribat a '+(steps[P.i]?.label||'')):'';
+  $('sumprog').textContent=P.on?(prog?.name?prog.name+': ':'')+(P.done?'completat ✓':'arribat a '+(steps[P.i]?.label||'')):'';
   $('dl').innerHTML='';$('sum').hidden=false;drawMap();
 }
 /* map of the route: Leaflet + OpenStreetMap, loaded only when needed (needs internet) */
@@ -456,7 +516,7 @@ function render(){
   $('dist').textContent=Math.round(G.dist);
   $('split').textContent=running()&&G.seen&&Date.now()-G.seen<10000?split(G.speed):'--';
   $('dps').textContent=T.dps?T.dps.toFixed(1):'--';
-  const pt=progText();$('prog').textContent=pt;$('prog').hidden=!pt;
+  const pt=progText();$('prog').textContent=pt;$('prog').hidden=!pt;$('pad').classList.toggle('warn',!!(P.on&&P.warned&&running()));
   if(S.mode==='auto'&&listening){
     $('sigb').style.width=Math.round(det.conf*100)+'%';
     $('sigt').textContent=det.warming?'escoltant…':det.still||S.drift?'bot aturat':det.conf>.5?'bo':det.conf>.3?'justet':'feble';
@@ -617,7 +677,7 @@ function save(){try{localStorage.setItem('palades',JSON.stringify({target:S.targ
 function start(){
   let m='auto';
   try{const p=JSON.parse(localStorage.getItem('palades')||'{}');if(p.target)S.target=p.target;if(p.smooth)S.smooth=p.smooth;m=localStorage.getItem('palades-mode')||'auto'}catch(e){}
-  prog=getJ('palades-prog',null);if(prog&&prog.blocks&&prog.blocks.length){steps=buildSteps(prog);P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r;$('series').classList.add('on')}else prog=null;
+  voiceOn=getJ('palades-veu',true);mine=getJ('palades-mine',[]);prog=getJ('palades-prog',null);if(prog&&prog.blocks&&prog.blocks.length){steps=buildSteps(prog);P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r;$('series').classList.add('on')}else prog=null;
   $('smooth').value=S.smooth;setMode(m);
   if(!hasAccess())showGate(access()&&access().trial?"S'han acabat les "+TRIES+" sessions de prova. Demana a SílviaCS un codi nou.":'');
   setInterval(tick,1000);
