@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <!-- © 2026 SílviaCS. Tots els drets reservats. No es permet copiar, modificar ni redistribuir sense permís. Vegeu LICENSE. -->
 <title>Comptador de palades</title>
-<meta name="claude:search" content="Comptador de palades per minut per a timoners de rem de banc fix, com el llagut català. Vermell, blanc i negre, amb un peix espasa i una franja de la senyera. Detecta les palades amb l'acceleròmetre del mòbil sense tocar la pantalla, o tocant a cada palada, i mostra el ritme en palades per minut en números grans, amb un objectiu de ritme, cronòmetre, total de palades i un gràfic del ritme. Amb el GPS traça la ruta, compta els metres i calcula el ritme per 500 m i els metres per palada. Cal un codi d'accés per fer-la servir. Semblant a un stroke rate meter o cox box.">
+<meta name="claude:search" content="Comptador de palades per minut per a timoners de rem de banc fix, com el llagut català. Vermell, blanc i negre, amb un peix espasa i una franja de la senyera. Detecta les palades amb l'acceleròmetre del mòbil sense tocar la pantalla, o tocant a cada palada, i mostra el ritme en palades per minut en números grans, amb un objectiu de ritme, cronòmetre, total de palades i un gràfic del ritme. Amb el GPS traça la ruta, compta els metres i calcula el ritme per 500 m i els metres per palada. Té pausa i stop, sèries de ritme programables i desa l'entrenament per comparar-lo. Cal un codi d'accés per fer-la servir. Semblant a un stroke rate meter o cox box.">
 <meta name="theme-color" content="#e2231a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -39,7 +39,7 @@ button.on{background:#fff;color:#e2231a}
 #pad{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer;overflow:hidden}
 #pad::after{content:"";position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none;transition:opacity .25s}
 #pad.flash::after{opacity:.15;transition:none}
-#spm{font:800 clamp(90px,min(42vw,26vh),300px)/.85 'Barlow Condensed',sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#spm{font:800 clamp(56px,min(42vw,26vh),300px)/.85 'Barlow Condensed',sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
 #unit{font:600 18px Barlow;color:var(--soft);margin-top:6px}
 #delta{font:800 26px 'Barlow Condensed';min-height:32px;margin-top:6px}
 #hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--soft);font-size:15px;padding:0 16px}
@@ -59,7 +59,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 .step{display:flex;align-items:center;gap:4px}
 .step button{width:44px;padding:0;font-size:22px}
 #tgt{font:800 28px 'Barlow Condensed';width:2.2em;text-align:center;color:#fff}
-#by{flex:1 1 100%;text-align:center;font-size:13px;color:rgba(255,255,255,.6)}
+#by{flex:1 1 auto;text-align:right;font-size:13px;color:rgba(255,255,255,.6)}
 #reset{margin-left:auto;background:rgba(0,0,0,.25)}
 #go{position:absolute;left:16px;right:16px;bottom:64px;min-height:64px;font:800 26px 'Barlow Condensed';background:var(--red);color:#fff;border-radius:16px}
 #go[hidden],#sig[hidden],label[hidden]{display:none}
@@ -79,8 +79,32 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 #gate button{min-height:52px;font:800 22px 'Barlow Condensed';background:#141414}
 #gmsg{min-height:22px;font-weight:600}
 #gate small{font-size:13px;opacity:.8;margin-top:8px}
+#prog{position:absolute;top:10px;left:12px;right:12px;text-align:center;font:700 17px Barlow,sans-serif;background:var(--black);color:#fff;border-radius:10px;padding:8px 10px}
+#prog[hidden],#ctl[hidden],.ov[hidden]{display:none}
+#pad{container-type:size}
+@supports(width:1cqh){#spm,#pad.live #spm{font-size:clamp(56px,min(44cqw,calc(100cqh - 100px)),300px)}#pad.paused #spm{font-size:clamp(40px,calc(60cqh - 100px),100px)}}
+#pad.live{padding-bottom:86px}#pad.live #hint{display:none}
+#ctl{position:absolute;left:16px;right:16px;bottom:14px;display:flex;gap:10px}
+#ctl button{flex:1;min-height:56px;font:800 24px 'Barlow Condensed';border-radius:14px;color:#fff;background:#141414}
+#ctl #stop{background:var(--red)}
+#pad.paused #unit{display:none}#pad.paused #spm{color:var(--soft);font-size:clamp(56px,14vw,100px);letter-spacing:0}
+#series.on{background:#fff;color:#e2231a}
+.ov{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.ov .box{background:var(--black);color:#fff;border-radius:18px;padding:18px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;margin:auto 0}
+.ov h2{font:700 24px 'Josefin Sans',Barlow,sans-serif;margin:0}
+.ov .note{font-size:14px;opacity:.75;margin:0}
+.ov .row{display:flex;gap:8px}.ov .row>*{flex:1}.ov .wrap{flex-wrap:wrap}.ov .wrap>*{flex:1 1 auto}
+.ov label{display:flex;align-items:center;gap:6px;font-size:15px}
+.ov input,.ov select{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:0;padding:0 10px;background:#fff;color:#141414;width:5.5em}
+.ov button.big{min-height:54px;font:800 22px 'Barlow Condensed';background:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;text-align:center}
+.grid b{display:block;font:800 30px/1 'Barlow Condensed'}.grid span{font-size:13px;opacity:.75}
+.blk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:8px}
+.blk select{width:auto}.blk .br{width:4em}.blk .bx{width:44px;padding:0;margin-left:auto;font-size:22px}
+#dl{display:flex;flex-direction:column;gap:6px}#dl a{color:#fff}
+#presets button{font-size:14px;min-height:40px}
 @media(prefers-reduced-motion:reduce){#pad::after{transition:none}}
-@media(max-height:640px){#cw{display:none}}@media(max-height:560px){#gps{display:none}#spm{font-size:clamp(90px,30vh,200px)}}
+@media(max-height:760px){#cw{display:none}}@media(max-height:560px){#gps{display:none}#spm{font-size:clamp(90px,30vh,200px)}}
 </style>
 </head>
 <body>
@@ -95,11 +119,13 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 </header>
 
 <div id="pad" tabindex="0" role="button" aria-label="Toca a cada palada">
+<div id="prog" hidden></div>
 <div id="spm">–</div>
 <div id="unit">palades per minut</div>
 <div id="delta"></div>
 <div id="sig" hidden>Senyal <i><b id="sigb"></b></i> <span id="sigt"></span></div>
 <button id="go">Començar</button>
+<div id="ctl" hidden><button id="pause">Pausa</button><button id="stop">Stop</button></div>
 <div id="hint"></div>
 </div>
 
@@ -115,6 +141,36 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <small>Per demanar accés, parla amb SílviaCS.<br>by SílviaCS</small>
 </form>
 </div>
+
+<div id="sum" class="ov" hidden>
+<div class="box">
+<h2>Entrenament acabat</h2>
+<div id="sumg" class="grid"></div>
+<p id="sumprog"></p>
+<button id="share" class="big">Desar l'entrenament</button>
+<p class="note">Desa tres fitxers: el resum segon a segon (.csv), la ruta per comparar amb el Garmin (.gpx) i les dades del sensor (.csv).</p>
+<div class="row"><button id="again">Nova sessió</button><button id="sumx">Tancar</button></div>
+<div id="dl"></div>
+</div>
+</div>
+
+<div id="ped" class="ov" hidden>
+<div class="box">
+<h2>Sèries</h2>
+<p class="note">Cada tram canvia l'objectiu sol i sona un avís.</p>
+<div class="row wrap" id="presets"></div>
+<div id="blocks"></div>
+<button id="addb">+ Afegir tram</button>
+<div class="row wrap">
+<label>Repeticions <input id="reps" type="number" min="1" max="20" inputmode="numeric"></label>
+<label>Descans entre repeticions <input id="rest" placeholder="2:00" inputmode="numeric"></label>
+</div>
+<p id="ptot" class="note"></p>
+<div class="row"><button id="puse" class="big">Fer servir</button></div>
+<div class="row"><button id="poff">Sense sèries</button><button id="px">Tancar</button></div>
+</div>
+</div>
+
 <div id="flag"></div>
 <div id="msg"></div>
 <div id="stats">
@@ -132,143 +188,246 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <footer>
 <label>Objectiu
 <span class="step"><button id="tDown" aria-label="Baixar objectiu">−</button><span id="tgt">26</span><button id="tUp" aria-label="Pujar objectiu">+</button></span></label>
-<label>Mitjana de
+<label id="smoothl">Mitjana de
 <select id="smooth"><option value="1">1 palada</option><option value="2">2 palades</option><option value="3" selected>3 palades</option><option value="5">5 palades</option></select></label>
-<button id="reset">Reiniciar</button>
+<button id="series">Sèries</button>
 <small id="by">by SílviaCS</small>
 </footer>
 
+<script src="detector.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 const TAP_HINT="Toca a qualsevol lloc a cada palada (quan la pala entra a l'aigua)";
-const AUTO_HINT="Deixa el mòbil fix al bot (no a la mà). Detecta el ritme del bot sol, sense tocar res.";
-const S={taps:[],target:26,smooth:3,mode:'auto',series:[],auto:{rate:null,strokes:0,t0:null,last:null}};
-let wakeLock=null,listening=false,view='rate';
+const AUTO_HINT="Mòbil fix al bot (no a la mà). Si el ritme surt molt desviat, toca 4 palades seguides a la pantalla per ajustar-lo.";
+const S={taps:[],target:26,smooth:3,mode:'auto',series:[],st:'idle',act:0,lastT:null,strokes:0,rate:null};
+let wakeLock=null,listening=false,view='rate',audio=null;
+const det=new StrokeDetector();
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const parseT=v=>{v=String(v||'').trim();if(!v)return 0;const p=v.split(':').map(Number);return p.length>1?p[0]*60+(p[1]||0):p[0]*60};
+const running=()=>S.st==='run';
+
+/* ---------- recording ---------- */
+let rec=null;
+function newRec(){rec={start:new Date(),sec:[],raw:[],lastRaw:0}}
 
 /* ---------- GPS: route, metres, split /500 m ---------- */
-const G={pts:[],dist:0,watch:null,last:null,speed:null};
+const G={pts:[],dist:0,watch:null,last:null,speed:null,seen:null};
 function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,
   x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(x))}
 function onPos(p){
   const c=p.coords,now=p.timestamp||Date.now();
-  if(c.accuracy>30)return;                                   // too vague
+  G.fix=[c.latitude,c.longitude,c.accuracy];
+  if(!running()||c.accuracy>30)return;
   const pt=[c.latitude,c.longitude,now];
   if(!G.last){G.last=pt;G.pts.push(pt);return}
   const d=hav(G.last,pt);
-  if(d<Math.max(4,c.accuracy*0.5))return;                    // GPS jitter while drifting
+  if(d<Math.max(4,c.accuracy*0.5))return;
   const dt=(now-G.last[2])/1000;
-  if(dt>0&&d/dt>8)return;                                    // >8 m/s is a glitch, not a boat
+  if(dt>0&&d/dt>8)return;
   G.dist+=d;G.speed=c.speed!=null&&c.speed>=0?c.speed:d/dt;G.last=pt;G.pts.push(pt);
-  if(G.pts.length>5000)G.pts.splice(1,1);
-  G.seen=Date.now();render();
+  if(G.pts.length>8000)G.pts.splice(1,1);
+  G.seen=Date.now();
 }
 function startGPS(){
   if(G.watch!=null)return;
   if(!navigator.geolocation){msg("Aquest mòbil no té GPS disponible al navegador.");return}
-  try{G.watch=navigator.geolocation.watchPosition(onPos,e=>{if(e.code===1)msg("Cal donar permís d'ubicació per comptar els metres.");},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){}
+  try{G.watch=navigator.geolocation.watchPosition(onPos,e=>{if(e.code===1)msg("Cal donar permís d'ubicació per comptar els metres.")},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){}
 }
-const split=v=>{if(!v||v<0.5)return'--';const s=500/v;return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')};
+const split=v=>{if(!v||v<0.5)return'--';return fmt(500/v)};
 
-const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+/* ---------- sensor ---------- */
+function onMotion(e){
+  if(!running()||S.mode!=='auto')return;
+  const a=e.acceleration,g=e.accelerationIncludingGravity,t=performance.now();
+  const A=a&&a.x!=null?[a.x,a.y,a.z]:null,Gv=g&&g.x!=null?[g.x,g.y,g.z]:null;
+  det.add(t,A,Gv);
+  if(rec&&t-rec.lastRaw>=40){rec.lastRaw=t;rec.raw.push([Math.round(S.act/10)/100,...(A||[NaN,NaN,NaN]),...(Gv||[NaN,NaN,NaN])].map(v=>Number.isFinite(v)?+v.toFixed(3):''))}
+}
+
+/* ---------- series ---------- */
+const PRESETS=[
+ {name:"3×5' a 24",p:{blocks:[{k:'t',v:300,r:24}],reps:3,rest:120}},
+ {name:"Piràmide 20-24-28-24-20",p:{blocks:[20,24,28,24,20].map(r=>({k:'t',v:60,r})),reps:1,rest:0}},
+ {name:"8×250 m a 30",p:{blocks:[{k:'m',v:250,r:30}],reps:8,rest:60}},
+ {name:"4×(2' a 22 + 1' a 30)",p:{blocks:[{k:'t',v:120,r:22},{k:'t',v:60,r:30}],reps:4,rest:90}},
+];
+let prog=null,steps=[],P={on:false,i:0,t0:0,d0:0,done:false};
+function buildSteps(p){
+  const s=[];if(!p)return s;
+  for(let r=0;r<p.reps;r++){
+    p.blocks.forEach((b,j)=>s.push({...b,label:(p.reps>1?'Sèrie '+(r+1)+'/'+p.reps:'Tram '+(j+1)+'/'+p.blocks.length)+(p.reps>1&&p.blocks.length>1?' · tram '+(j+1):'')}));
+    if(p.rest&&r<p.reps-1)s.push({k:'t',v:p.rest,r:null,rest:true,label:'Descans'});
+  }
+  return s;
+}
+function progStart(){P={on:!!steps.length,i:0,t0:S.act,d0:G.dist,done:false};if(P.on)enterStep()}
+function enterStep(){const st=steps[P.i];if(st.r){S.target=st.r}beep(st.rest?1:2)}
+function progTick(){
+  if(!P.on||P.done)return;
+  const st=steps[P.i],el=st.k==='t'?(S.act-P.t0)/1000:G.dist-P.d0;
+  const left=st.v-el;
+  if(st.k==='t'&&left<=3.5&&left>0.5&&Math.ceil(left)!==P.cd){P.cd=Math.ceil(left);beep(1,440,.08)}
+  if(left<=0){P.i++;P.t0=S.act;P.d0=G.dist;P.cd=null;
+    if(P.i>=steps.length){P.done=true;beep(3);return}
+    enterStep()}
+}
+function progText(){
+  if(!P.on)return'';
+  if(P.done)return'Sèries acabades ✓';
+  const st=steps[P.i],el=st.k==='t'?(S.act-P.t0)/1000:G.dist-P.d0,left=Math.max(0,st.v-el);
+  const nx=steps[P.i+1];
+  return (st.rest?'Descans':st.label+' · a '+st.r)+' · queda '+(st.k==='t'?fmt(left):Math.round(left)+' m')+(nx?'  →  '+(nx.rest?'descans':nx.r):'');
+}
+function beep(n=1,f=880,d=.15){
+  try{navigator.vibrate&&navigator.vibrate(Array(n).fill([200,120]).flat())}catch(e){}
+  if(!audio)return;
+  try{for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.25;
+    o.frequency.value=f;g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)}}catch(e){}
+}
+function unlockAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}}
+
+/* editor */
+function edRows(p){
+  $('blocks').innerHTML=p.blocks.map((b,i)=>`<div class="blk" data-i="${i}">
+<select class="bk" aria-label="Tipus"><option value="t"${b.k==='t'?' selected':''}>Temps</option><option value="m"${b.k==='m'?' selected':''}>Metres</option></select>
+<input class="bv" inputmode="numeric" aria-label="Durada o metres" value="${b.k==='t'?fmt(b.v):b.v}">
+<label>a <input class="br" type="number" min="14" max="50" inputmode="numeric" aria-label="Ritme" value="${b.r}"> pal/min</label>
+<button class="bx" aria-label="Treure tram">×</button></div>`).join('');
+  $('reps').value=p.reps;$('rest').value=p.rest?fmt(p.rest):'';edTotal();
+}
+function edRead(){
+  const blocks=[...document.querySelectorAll('.blk')].map(d=>{const k=d.querySelector('.bk').value,v=d.querySelector('.bv').value;
+    return{k,v:k==='t'?parseT(v):Math.round(+v||0),r:Math.max(14,Math.min(50,Math.round(+d.querySelector('.br').value||S.target)))}}).filter(b=>b.v>0);
+  return{blocks,reps:Math.max(1,Math.min(20,+$('reps').value||1)),rest:parseT($('rest').value)};
+}
+function edTotal(){const p=edRead(),t=p.blocks.filter(b=>b.k==='t').reduce((s,b)=>s+b.v,0)*p.reps+p.rest*(p.reps-1),m=p.blocks.filter(b=>b.k==='m').reduce((s,b)=>s+b.v,0)*p.reps;
+  $('ptot').textContent=p.blocks.length?'Total: '+(t?fmt(t)+' min':'')+(t&&m?' + ':'')+(m?m+' m':''):'Afegeix almenys un tram.'}
+$('presets').innerHTML=PRESETS.map((x,i)=>`<button data-p="${i}">${x.name}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(b)edRows(JSON.parse(JSON.stringify(PRESETS[b.dataset.p].p)))};
+$('addb').onclick=()=>{const p=edRead();const l=p.blocks[p.blocks.length-1]||{k:'t',v:60,r:S.target};p.blocks.push({...l});edRows(p)};
+$('blocks').onclick=e=>{if(e.target.classList.contains('bx')){const p=edRead(),i=+e.target.closest('.blk').dataset.i;p.blocks.splice(i,1);edRows(p)}};
+$('ped').addEventListener('input',edTotal);
+$('series').onclick=()=>{edRows(prog||JSON.parse(JSON.stringify(PRESETS[0].p)));$('ped').hidden=false};
+$('px').onclick=()=>$('ped').hidden=true;
+$('puse').onclick=()=>{const p=edRead();if(!p.blocks.length){edTotal();return}prog=p;setJ('palades-prog',p);steps=buildSteps(p);$('ped').hidden=true;
+  if(running()||S.st==='pause')progStart();else{P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r}
+  $('series').classList.add('on');render()};
+$('poff').onclick=()=>{prog=null;steps=[];P={on:false};setJ('palades-prog',null);$('series').classList.remove('on');$('ped').hidden=true;render()};
+
+/* ---------- session ---------- */
+function begin(){
+  if(!useSession())return false;
+  unlockAudio();newRec();det.reset();S.strokes=0;S.act=0;S.lastT=performance.now();S.series=[];S.taps=[];S.rate=null;
+  G.pts=[];G.dist=0;G.last=null;G.speed=null;G.seen=null;
+  S.st='run';startGPS();keepAwake(true);progStart();
+  $('go').hidden=true;$('ctl').hidden=false;$('pad').classList.add('live');$('pause').textContent='Pausa';$('sig').hidden=S.mode!=='auto';
+  render();return true;
+}
+function pause(){
+  if(S.st==='run'){S.st='pause';$('pause').textContent='Continuar';$('pad').classList.add('paused')}
+  else if(S.st==='pause'){S.st='run';S.lastT=performance.now();G.last=null;det.reset();if(S.rate)det.setRef(S.rate);S.taps=[];$('pause').textContent='Pausa';$('pad').classList.remove('paused')}
+  render();
+}
+let armed=false;
+function stop(){
+  if(!armed){armed=true;$('stop').textContent='Segur?';setTimeout(()=>{armed=false;$('stop').textContent='Stop'},2500);return}
+  armed=false;$('stop').textContent='Stop';
+  S.st='done';$('pad').classList.remove('paused','live');$('ctl').hidden=true;$('go').hidden=S.mode!=='auto';$('sig').hidden=true;
+  showSummary();render();
+}
+$('pause').onclick=e=>{e.stopPropagation();pause()};
+$('stop').onclick=e=>{e.stopPropagation();stop()};
+['pointerdown'].forEach(ev=>{$('ctl').addEventListener(ev,e=>e.stopPropagation())});
+
+function totals(){
+  const min=S.act/60000,st=S.mode==='auto'?S.strokes:S.taps.length;
+  return{time:S.act/1000,dist:G.dist,strokes:st,avg:min>0.1&&st>2?st/min:null,split:G.dist>50?S.act/1000/(G.dist/500):null,dps:st>5&&G.dist>20?G.dist/st:null};
+}
+function showSummary(){
+  const T=totals();
+  const it=[['temps',fmt(T.time)],['metres',Math.round(T.dist)],['palades',Math.round(T.strokes)],['ritme mitjà',T.avg?T.avg.toFixed(1):'--'],['/500 m mitjà',T.split?fmt(T.split):'--'],['metres/palada',T.dps?T.dps.toFixed(1):'--']];
+  $('sumg').innerHTML=it.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('sumprog').textContent=P.on?(P.done?'Sèries completades ✓':'Sèries: arribat a '+(steps[P.i]?.label||'')):'';
+  $('dl').innerHTML='';$('sum').hidden=false;
+}
+$('sumx').onclick=()=>$('sum').hidden=true;
+$('again').onclick=()=>{$('sum').hidden=true;S.st='idle';S.act=0;S.strokes=0;S.taps=[];S.series=[];G.pts=[];G.dist=0;rec=null;
+  if(prog){steps=buildSteps(prog);P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r}else P={on:false};
+  setMode(S.mode)};
+
+/* files */
+const pad2=n=>String(n).padStart(2,'0');
+function stamp(d){return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes())}
+function files(){
+  if(!rec)return[];
+  const base='palades-'+stamp(rec.start),T=totals();
+  const sec=['segon,hora,ritme_ppm,objectiu,senyal,palades,metres,velocitat_ms,ritme_500m,lat,lon,estat',
+    ...rec.sec.map(r=>r.slice(0,12).map(v=>v==null?'':String(v).includes(',')?'"'+v+'"':v).join(','))].join('\n');
+  const head=`# Comptador de palades (by SílviaCS) - ${rec.start.toLocaleString('ca')}\n# mode ${S.mode}; temps ${fmt(T.time)}; metres ${Math.round(T.dist)}; palades ${Math.round(T.strokes)}; ritme mitja ${T.avg?T.avg.toFixed(1):'-'}\n`;
+  const out=[new File([head+sec],base+'-resum.csv',{type:'text/csv'})];
+  const gpx=`<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Comptador de palades" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
+<trk><name>Rem ${rec.start.toLocaleString('ca')}</name><type>rowing</type><trkseg>
+${rec.sec.filter(r=>r[9]!=null).map(r=>`<trkpt lat="${r[9]}" lon="${r[10]}"><time>${new Date(rec.start.getTime()+r[13]).toISOString()}</time>${r[2]!=null?`<extensions><gpxtpx:TrackPointExtension><gpxtpx:cad>${Math.round(r[2])}</gpxtpx:cad></gpxtpx:TrackPointExtension></extensions>`:''}</trkpt>`).join('\n')}
+</trkseg></trk></gpx>`;
+  out.push(new File([gpx],base+'.gpx',{type:'application/gpx+xml'}));
+  if(rec.raw.length)out.push(new File(['temps_s,ax,ay,az,gx,gy,gz\n'+rec.raw.map(r=>r.join(',')).join('\n')],base+'-sensor.csv',{type:'text/csv'}));
+  return out;
+}
+$('share').onclick=async()=>{
+  const fs=files();
+  if(!fs.length){$('dl').textContent='No hi ha dades gravades.';return}
+  try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,title:'Entrenament de rem'});return}}catch(e){if(e.name==='AbortError')return}
+  $('dl').innerHTML=fs.map(f=>`<a href="${URL.createObjectURL(f)}" download="${f.name}">${f.name}</a>`).join('');
+  $('dl').querySelectorAll('a').forEach(a=>a.click());
+};
+
+/* ---------- ticking ---------- */
+function tick(){
+  const now=performance.now();
+  if(running()){
+    const dt=now-S.lastT;S.act+=dt;S.lastT=now;
+    if(S.mode==='auto'){
+      const r=det.tick(S.target);
+      if(r){S.rate=r;S.strokes+=r*dt/60000;S.series.push([Date.now(),r]);if(S.series.length>900)S.series.shift()}else S.rate=null;
+    }else{
+      S.rate=tapRate(S.smooth);if(S.taps.length&&Date.now()-S.taps[S.taps.length-1]>6000)S.rate=null;
+    }
+    progTick();
+    if(rec){const sp=G.seen&&Date.now()-G.seen<10000?G.speed:null;
+      rec.sec.push([Math.round(S.act/1000),new Date().toLocaleTimeString('ca'),S.rate!=null?+S.rate.toFixed(1):null,S.target,+det.conf.toFixed(2),Math.round(S.mode==='auto'?S.strokes:S.taps.length),Math.round(G.dist),sp!=null?+sp.toFixed(2):null,sp?split(sp):null,G.fix?+G.fix[0].toFixed(6):null,G.fix?+G.fix[1].toFixed(6):null,P.on?(P.done?'fi':steps[P.i]?.rest?'descans':steps[P.i]?.label):'',null,Date.now()-rec.start.getTime()])}
+  }else S.lastT=now;
+  render();
+}
 function tapRate(n){const t=S.taps;if(t.length<2)return null;const k=Math.min(n,t.length-1);return 60000*k/(t[t.length-1]-t[t.length-1-k])}
 
-/* ---------- Auto: stroke rate from the boat's acceleration ----------
-   Samples are averaged into 20 Hz buckets. Every second the last 12 s are
-   autocorrelated (all three axes summed, so the phone's orientation does not
-   matter) and the strongest repeat between 14 and 50 strokes/min wins. */
-const HZ=20,WIN=12*HZ,MINL=Math.round(60*HZ/50),MAXL=Math.round(60*HZ/14);
-const buf=[[],[],[]];let acc=[0,0,0],nAcc=0,bucketT=0,lp=null,conf=0;
-
-function onMotion(e){
-  let a=e.acceleration,v;
-  if(a&&a.x!=null)v=[a.x,a.y,a.z];
-  else{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
-    const r=[g.x,g.y,g.z];if(!lp)lp=r.slice();
-    v=r.map((x,i)=>{lp[i]+=0.02*(x-lp[i]);return x-lp[i]})}
-  const now=performance.now();if(!bucketT)bucketT=now;
-  for(let i=0;i<3;i++)acc[i]+=v[i]||0;nAcc++;
-  while(now-bucketT>=1000/HZ){
-    for(let i=0;i<3;i++){buf[i].push(nAcc?acc[i]/nAcc:0);if(buf[i].length>WIN)buf[i].shift()}
-    acc=[0,0,0];nAcc=0;bucketT+=1000/HZ;
-  }
-}
-
-function estimate(sig){            // sig: array of 3 equal-length arrays
-  const n=sig[0].length;if(n<MAXL*2)return null;
-  const x=sig.map(s=>{const m=s.reduce((p,c)=>p+c,0)/n;          // remove mean
-    const d=s.map(c=>c-m);return d.map((c,i)=>(d[i-1]??c)*.25+c*.5+(d[i+1]??c)*.25)}); // light smoothing
-  let r0=0;x.forEach(s=>s.forEach(c=>r0+=c*c));
-  if(r0/n<0.004)return{rate:null,conf:0,still:true};               // boat not moving
-  const ac=[];for(let L=MINL-1;L<=MAXL+1;L++){let s=0;x.forEach(a=>{for(let i=L;i<n;i++)s+=a[i]*a[i-L]});ac[L]=s/r0*n/(n-L)}
-  const pk=[];for(let L=MINL;L<=MAXL;L++)if(ac[L]>ac[L-1]&&ac[L]>=ac[L+1])pk.push(L);
-  if(!pk.length)return{rate:null,conf:0};
-  let bl=pk.reduce((p,L)=>ac[L]>ac[p]?L:p,pk[0]);
-  for(const k of[3,2]){                       // the best repeat may be 2 or 3 strokes long: prefer one stroke
-    const f=pk.find(L=>Math.abs(L-bl/k)<=3&&ac[L]>=0.55*ac[bl]);if(f){bl=f;break}}
-  const best=ac[bl];
-  const a=ac[bl-1],b=ac[bl],c=ac[bl+1],den=a-2*b+c,off=den?0.5*(a-c)/den:0; // sub-sample peak
-  return{rate:60*HZ/(bl+off),conf:best};
-}
-
-function autoTick(){
-  if(S.mode!=='auto'||!listening)return;
-  const r=estimate(buf),A=S.auto,now=Date.now();
-  conf=r?Math.max(0,Math.min(1,r.conf)):0;
-  if(r&&r.rate&&r.conf>0.3){
-    A.rate=A.rate&&Math.abs(r.rate-A.rate)<6?A.rate*.5+r.rate*.5:r.rate;
-    if(!A.t0)A.t0=now;
-    if(A.last)A.strokes+=A.rate*(now-A.last)/60000;
-    A.last=now;A.seen=now;
-    S.series.push([now,A.rate]);if(S.series.length>600)S.series.shift();
-  }else{A.last=null;if(A.seen&&now-A.seen>5000)A.rate=null}
-  const s=$('sigb'),t=$('sigt');
-  s.style.width=Math.round(conf*100)+'%';
-  t.textContent=!buf[0].length?'esperant sensor…':(r&&r.still)?'bot aturat':buf[0].length<MAXL*2?'escoltant…':conf>.5?'bo':conf>.3?'justet':'feble';
-  render();
-}
-
+/* ---------- display ---------- */
 function render(){
-  const p=$('pad'),auto=S.mode==='auto';
-  let r;
-  if(auto)r=S.auto.rate;
-  else{r=tapRate(S.smooth);if(S.taps.length&&Date.now()-S.taps[S.taps.length-1]>6000)r=null}
+  const p=$('pad'),r=S.st==='idle'||S.st==='done'?null:S.rate;
   p.classList.remove('hi','ok','lo');
-  if(r==null){$('spm').textContent='–';$('delta').textContent=''}
+  if(S.st==='pause'){$('spm').textContent='❚❚';$('delta').textContent='en pausa'}
+  else if(r==null){$('spm').textContent='–';$('delta').textContent=''}
   else{
-    const v=Math.round(r*2)/2,d=v-S.target;
-    $('spm').textContent=Number.isInteger(v)?v:v.toFixed(1);
+    const v=Math.round(r),d=v-S.target;
+    $('spm').textContent=v;
     p.classList.add(Math.abs(d)<=1?'ok':d>0?'hi':'lo');
-    $('delta').textContent=Math.abs(d)<=1?'al ritme':(d>0?'+':'')+(Number.isInteger(d)?d:d.toFixed(1))+' vs objectiu';
+    $('delta').textContent=Math.abs(d)<=1?'al ritme':(d>0?'+':'')+d+' vs objectiu';
   }
-  if(auto){const A=S.auto;
-    $('cnt').textContent=Math.round(A.strokes);$('cntl').textContent='palades (aprox.)';
-    $('time').textContent=A.t0?fmt((Date.now()-A.t0)/1000):'0:00';
-    $('avg').textContent=A.t0&&A.strokes>2?Math.round(A.strokes/((Date.now()-A.t0)/60000)):'--';
-  }else{const t=S.taps;
-    $('cnt').textContent=t.length;$('cntl').textContent='palades';
-    $('time').textContent=t.length?fmt((Date.now()-t[0])/1000):'0:00';
-    $('avg').textContent=t.length>1?Math.round(60000*(t.length-1)/(t[t.length-1]-t[0])):'--';
-  }
+  const T=totals();
+  $('cnt').textContent=Math.round(T.strokes);$('cntl').textContent=S.mode==='auto'?'palades (aprox.)':'palades';
+  $('time').textContent=fmt(T.time);
+  $('avg').textContent=T.avg?Math.round(T.avg):'--';
   $('tgt').textContent=S.target;
   $('dist').textContent=Math.round(G.dist);
-  $('split').textContent=G.seen&&Date.now()-G.seen<10000?split(G.speed):'--';
-  const st=auto?S.auto.strokes:S.taps.length;
-  $('dps').textContent=st>5&&G.dist>20?(G.dist/st).toFixed(1):'--';
+  $('split').textContent=running()&&G.seen&&Date.now()-G.seen<10000?split(G.speed):'--';
+  $('dps').textContent=T.dps?T.dps.toFixed(1):'--';
+  const pt=progText();$('prog').textContent=pt;$('prog').hidden=!pt;
+  if(S.mode==='auto'&&listening){
+    $('sigb').style.width=Math.round(det.conf*100)+'%';
+    $('sigt').textContent=det.warming?'escoltant…':det.still?'bot aturat':det.conf>.5?'bo':det.conf>.3?'justet':'feble';
+  }
   draw();
-}
-
-function stroke(){
-  const now=Date.now(),t=S.taps;
-  if(!useSession())return;
-  if(t.length&&now-t[t.length-1]<750)return;
-  if(t.length&&now-t[t.length-1]>15000){S.taps=[];S.series=[]}
-  S.taps.push(now);startGPS();
-  const r=tapRate(S.smooth);
-  if(r){S.series.push([now,r]);if(S.series.length>600)S.series.shift()}
-  const p=$('pad');p.classList.add('flash');setTimeout(()=>p.classList.remove('flash'),60);
-  if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
-  render();
 }
 
 const cv=$('chart');
@@ -277,8 +436,8 @@ function draw(){
   const dpr=devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;
   const c=cv.getContext('2d');c.scale(dpr,dpr);
   if(view==='route')return drawRoute(c,w,h);
-  const s=S.series.slice(-120),lo=Math.min(S.target-8,...s.map(x=>x[1])),hi=Math.max(S.target+8,...s.map(x=>x[1]));
-  const y=v=>h-8-(v-lo)/(hi-lo)*(h-46);   // keep clear of the buttons at the top
+  const s=S.series.slice(-180),lo=Math.min(S.target-8,...s.map(x=>x[1])),hi=Math.max(S.target+8,...s.map(x=>x[1]));
+  const y=v=>h-8-(v-lo)/(hi-lo)*(h-46);
   c.strokeStyle='rgba(255,255,255,.55)';c.setLineDash([4,4]);c.beginPath();c.moveTo(0,y(S.target));c.lineTo(w,y(S.target));c.stroke();c.setLineDash([]);
   c.fillStyle='rgba(255,255,255,.85)';c.font='13px Barlow,sans-serif';c.fillText(S.target,4,y(S.target)-4);
   if(s.length<2)return;
@@ -301,18 +460,32 @@ $('vRate').onclick=()=>{view='rate';$('vRate').classList.add('on');$('vRoute').c
 $('vRoute').onclick=()=>{view='route';$('vRoute').classList.add('on');$('vRate').classList.remove('on');draw()};
 const ro=new ResizeObserver(draw);ro.observe(cv);
 
-$('pad').addEventListener('pointerdown',e=>{if(S.mode==='tap'){e.preventDefault();stroke()}});
-addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&S.mode==='tap'&&!e.repeat&&!/SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();stroke()}});
+/* taps: strokes in Tap mode; in Auto, 4 taps in a row set the reference rate */
+let cal=[];
+function padTap(){
+  const now=Date.now();
+  if(S.mode==='tap'){
+    if(S.st==='idle'||S.st==='done'){if(!begin())return}
+    if(S.st!=='run')return;
+    const t=S.taps;if(t.length&&now-t[t.length-1]<750)return;
+    t.push(now);
+    const r=tapRate(S.smooth);if(r){S.series.push([now,r]);if(S.series.length>900)S.series.shift()}
+    const p=$('pad');p.classList.add('flash');setTimeout(()=>p.classList.remove('flash'),60);
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+    tick();
+  }else if(running()){
+    cal=cal.filter(t=>now-t<12000);if(cal.length&&now-cal[cal.length-1]<750)return;cal.push(now);
+    const p=$('pad');p.classList.add('flash');setTimeout(()=>p.classList.remove('flash'),60);
+    if(cal.length>=4){const iv=cal.slice(1).map((t,i)=>t-cal[i]).sort((a,b)=>a-b),r=60000/iv[iv.length>>1];
+      if(r>=14&&r<=50){det.setRef(r);S.rate=r;msg('Ritme ajustat a '+Math.round(r)+'. A partir d\'ara el segueix sol.');setTimeout(()=>msg(''),5000)}cal=[]}
+  }
+}
+$('pad').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();padTap()});
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&$('gate').hidden&&$('ped').hidden&&$('sum').hidden&&!/SELECT|BUTTON|INPUT/.test(document.activeElement.tagName)){e.preventDefault();padTap()}});
 
 $('tUp').onclick=()=>{S.target=Math.min(50,S.target+1);save();render()};
 $('tDown').onclick=()=>{S.target=Math.max(14,S.target-1);save();render()};
 $('smooth').onchange=e=>{S.smooth=+e.target.value;save();render()};
-let armed=false;
-$('reset').onclick=()=>{
-  if(!armed){armed=true;$('reset').textContent='Segur?';setTimeout(()=>{armed=false;$('reset').textContent='Reiniciar'},2500);return}
-  armed=false;$('reset').textContent='Reiniciar';
-  S.taps=[];S.series=[];S.auto={rate:null,strokes:0,t0:null,last:null};G.pts=[];G.dist=0;G.last=null;G.speed=null;G.seen=null;render();
-};
 function msg(t){const m=$('msg');m.textContent=t||'';m.classList.toggle('show',!!t)}
 
 /* ---------- Access codes: owner = unlimited, trial = 3 sessions per device ---------- */
@@ -368,23 +541,26 @@ $('gform').addEventListener('submit',async e=>{
 });
 
 
+
+
 async function startSensor(){
-  if(!useSession())return;
   try{
     if(typeof DeviceMotionEvent==='undefined')throw new Error('none');
     if(DeviceMotionEvent.requestPermission){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw new Error('denied')}
     if(!listening){addEventListener('devicemotion',onMotion);listening=true}
-    $('go').hidden=true;$('sig').hidden=false;msg('');keepAwake(true);startGPS();
-    setTimeout(()=>{if(listening&&!buf[0].length)msg("El mòbil no envia dades de l'acceleròmetre en aquesta pàgina. Obre la versió instal·lable o fes servir el mode Tocar.")},3000);
+    if(!begin())return;
+    let seen=false;const f=()=>{seen=true};addEventListener('devicemotion',f,{once:true});
+    setTimeout(()=>{if(!seen)msg("El mòbil no envia dades de l'acceleròmetre en aquesta pàgina. Obre la versió instal·lable o fes servir el mode Tocar.")},3000);
   }catch(e){msg(e.message==='denied'?"Cal donar permís al sensor de moviment. Torna-ho a provar.":"Aquest navegador no té acceleròmetre disponible. Fes servir el mode Tocar.")}
 }
-$('go').onclick=startSensor;
+$('go').onclick=e=>{e.stopPropagation();startSensor()};
 
 function setMode(m){
+  if(S.st==='run'||S.st==='pause'){msg('Atura la sessió (Stop) abans de canviar de mode.');return}
   S.mode=m;$('mTap').classList.toggle('on',m==='tap');$('mAuto').classList.toggle('on',m==='auto');msg('');
   $('hint').textContent=m==='auto'?AUTO_HINT:TAP_HINT;
-  $('go').hidden=m!=='auto'||listening;$('sig').hidden=m!=='auto'||!listening;
-  $('smooth').parentElement.hidden=m==='auto';
+  $('go').hidden=m!=='auto';$('sig').hidden=true;$('ctl').hidden=true;
+  $('smoothl').hidden=m==='auto';
   try{localStorage.setItem('palades-mode',m)}catch(e){}
   render();
 }
@@ -400,24 +576,24 @@ async function keepAwake(on){
   }catch(e){if(on)msg("Aquest navegador no pot mantenir la pantalla encesa. Allarga el bloqueig automàtic als ajustos del mòbil.")}
 }
 $('wake').onclick=()=>keepAwake(!wakeLock);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&listening)keepAwake(true)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(running()||S.st==='pause'))keepAwake(true)});
+addEventListener('beforeunload',e=>{if(running()||S.st==='pause'){e.preventDefault();e.returnValue=''}});
 
 function save(){try{localStorage.setItem('palades',JSON.stringify({target:S.target,smooth:S.smooth}))}catch(e){}}
-function start(d){
+function start(){
   let m='auto';
   try{const p=JSON.parse(localStorage.getItem('palades')||'{}');if(p.target)S.target=p.target;if(p.smooth)S.smooth=p.smooth;m=localStorage.getItem('palades-mode')||'auto'}catch(e){}
-  if(d&&d.taps){S.taps=d.taps;S.series=d.series||[]}
+  prog=getJ('palades-prog',null);if(prog&&prog.blocks&&prog.blocks.length){steps=buildSteps(prog);P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r;$('series').classList.add('on')}else prog=null;
   $('smooth').value=S.smooth;setMode(m);
   if(!hasAccess())showGate(access()&&access().trial?"S'han acabat les "+TRIES+" sessions de prova. Demana a SílviaCS un codi nou.":'');
-  setInterval(autoTick,1000);setInterval(()=>{if(S.mode==='tap')render()},500);
+  setInterval(tick,1000);
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let done=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!listening&&!S.taps.length){done=true;location.reload()}}); // new version arrived
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&S.st==='idle'){done=true;location.reload()}});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
-window.claude?.hot?.snapshot?.(()=>({taps:S.taps,series:S.series}));
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+start();
 }
 </script>
 </body>
