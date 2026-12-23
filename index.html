@@ -101,6 +101,9 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 .grid b{display:block;font:800 30px/1 'Barlow Condensed'}.grid span{font-size:13px;opacity:.75}
 .blk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:8px}
 .blk select{width:auto}.blk .br{width:4em}.blk .bx{width:44px;padding:0;margin-left:auto;font-size:22px}
+#map{height:min(42vh,320px);border-radius:12px;overflow:hidden;background:#20333a;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:14px}
+#map .leaflet-control-attribution{font-size:10px}
+#last{position:absolute;left:16px;right:16px;bottom:136px;min-height:44px;background:var(--black);color:#fff}#last[hidden]{display:none}
 #dl{display:flex;flex-direction:column;gap:6px}#dl a{color:#fff}
 #presets button{font-size:14px;min-height:40px}
 @media(prefers-reduced-motion:reduce){#pad::after{transition:none}}
@@ -125,6 +128,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <div id="delta"></div>
 <div id="sig" hidden>Senyal <i><b id="sigb"></b></i> <span id="sigt"></span></div>
 <button id="go">Començar</button>
+<button id="last" hidden>Veure l'últim entrenament</button>
 <div id="ctl" hidden><button id="pause">Pausa</button><button id="stop">Stop</button></div>
 <div id="hint"></div>
 </div>
@@ -145,6 +149,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <div id="sum" class="ov" hidden>
 <div class="box">
 <h2>Entrenament acabat</h2>
+<div id="map" aria-label="Mapa de la ruta"></div>
 <div id="sumg" class="grid"></div>
 <p id="sumprog"></p>
 <button id="share" class="big">Desar l'entrenament</button>
@@ -320,6 +325,7 @@ $('poff').onclick=()=>{prog=null;steps=[];P={on:false};setJ('palades-prog',null)
 /* ---------- session ---------- */
 function begin(){
   if(!useSession())return false;
+  $('last').hidden=true;
   unlockAudio();newRec();det.reset();S.strokes=0;S.act=0;S.lastT=performance.now();S.series=[];S.taps=[];S.rate=null;
   G.pts=[];G.dist=0;G.last=null;G.speed=null;G.seen=null;G.cum=[];
   S.st='run';startGPS();keepAwake(true);progStart();
@@ -351,10 +357,34 @@ function showSummary(){
   const it=[['temps',fmt(T.time)],['metres',Math.round(T.dist)],['palades',Math.round(T.strokes)],['ritme mitjà',T.avg?T.avg.toFixed(1):'--'],['/500 m mitjà',T.split?fmt(T.split):'--'],['metres/palada',T.dps?T.dps.toFixed(1):'--']];
   $('sumg').innerHTML=it.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
   $('sumprog').textContent=P.on?(P.done?'Sèries completades ✓':'Sèries: arribat a '+(steps[P.i]?.label||'')):'';
-  $('dl').innerHTML='';$('sum').hidden=false;
+  $('dl').innerHTML='';$('sum').hidden=false;drawMap();
 }
-$('sumx').onclick=()=>$('sum').hidden=true;
-$('again').onclick=()=>{$('sum').hidden=true;S.st='idle';S.act=0;S.strokes=0;S.taps=[];S.series=[];G.pts=[];G.dist=0;rec=null;
+/* map of the route: Leaflet + OpenStreetMap, loaded only when needed (needs internet) */
+let LL=null,lmap=null,lline=null;
+function loadLeaflet(){
+  if(LL)return LL;
+  LL=new Promise((ok,ko)=>{
+    const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(c);
+    const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>ok(window.L);s.onerror=()=>{LL=null;ko()};document.head.append(s);
+  });return LL;
+}
+async function drawMap(){
+  const el=$('map'),pts=G.pts.map(p=>[p[0],p[1]]);
+  if(pts.length<2){el.textContent='No hi ha prou punts de GPS per dibuixar la ruta.';return}
+  try{
+    const L=await loadLeaflet();
+    if(!lmap){el.textContent='';lmap=L.map(el,{zoomControl:true,attributionControl:true});
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(lmap)}
+    lmap.eachLayer(l=>{if(!(l instanceof L.TileLayer))lmap.removeLayer(l)});
+    const line=L.polyline(pts,{color:'#e2231a',weight:4}).addTo(lmap);
+    L.circleMarker(pts[0],{radius:7,color:'#fff',weight:2,fillColor:'#2a9d4b',fillOpacity:1}).addTo(lmap).bindTooltip('Sortida');
+    L.circleMarker(pts[pts.length-1],{radius:7,color:'#fff',weight:2,fillColor:'#141414',fillOpacity:1}).addTo(lmap).bindTooltip('Arribada');
+    setTimeout(()=>{lmap.invalidateSize();lmap.fitBounds(line.getBounds(),{padding:[16,16]})},50);
+  }catch(e){el.textContent="Cal connexió a internet per veure el mapa. La ruta queda al fitxer .gpx."}
+}
+$('sumx').onclick=()=>{$('sum').hidden=true;$('last').hidden=false};
+$('last').onclick=e=>{e.stopPropagation();$('sum').hidden=false;drawMap()};
+$('again').onclick=()=>{$('sum').hidden=true;$('last').hidden=true;S.st='idle';S.act=0;S.strokes=0;S.taps=[];S.series=[];G.pts=[];G.dist=0;rec=null;
   if(prog){steps=buildSteps(prog);P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r}else P={on:false};
   setMode(S.mode)};
 
