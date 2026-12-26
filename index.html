@@ -224,7 +224,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 const $=i=>document.getElementById(i);
 const TAP_HINT="Toca a qualsevol lloc a cada palada (quan la pala entra a l'aigua)";
 const AUTO_HINT="Mòbil fix al bot (no a la mà). Si el ritme surt molt desviat, toca 4 palades seguides a la pantalla per ajustar-lo.";
-const S={taps:[],target:26,smooth:3,mode:'auto',series:[],st:'idle',act:0,lastT:null,strokes:0,rate:null};
+const S={taps:[],target:26,smooth:3,mode:'auto',series:[],st:'idle',act:0,lastT:null,strokes:0,rate:null,dh:[],weak:0};
 let wakeLock=null,listening=false,view='rate',audio=null;
 const det=new StrokeDetector();
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -400,14 +400,14 @@ function begin(){
   if(!useSession())return false;
   $('last').hidden=true;
   unlockAudio();newRec();det.reset();S.strokes=0;S.act=0;S.lastT=performance.now();S.series=[];S.taps=[];S.rate=null;
-  G.pts=[];G.dist=0;G.last=null;G.speed=null;G.seen=null;G.cum=[];
+  G.pts=[];G.dist=0;G.last=null;G.speed=null;G.seen=null;G.cum=[];S.dh=[];S.weak=0;
   S.st='run';startGPS();keepAwake(true);progStart();
   $('go').hidden=true;$('ctl').hidden=false;$('pad').classList.add('live');$('pause').textContent='Pausa';$('sig').hidden=S.mode!=='auto';
   render();return true;
 }
 function pause(){
   if(S.st==='run'){S.st='pause';$('pause').textContent='Continuar';$('pad').classList.add('paused')}
-  else if(S.st==='pause'){S.st='run';S.lastT=performance.now();G.last=null;det.reset();if(S.rate)det.setRef(S.rate);S.taps=[];$('pause').textContent='Pausa';$('pad').classList.remove('paused')}
+  else if(S.st==='pause'){S.st='run';S.lastT=performance.now();G.last=null;det.reset();S.dh=[];S.weak=0;S.taps=[];$('pause').textContent='Pausa';$('pad').classList.remove('paused')}
   render();
 }
 let armed=false;
@@ -498,8 +498,8 @@ function stamp(d){return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+
 function files(){
   if(!rec)return[];
   const base='palades-'+stamp(rec.start),T=totals();
-  const sec=['segon,hora,ritme_ppm,objectiu,senyal,palades,metres,velocitat_ms,ritme_500m,lat,lon,estat',
-    ...rec.sec.map(r=>r.slice(0,12).map(v=>v==null?'':String(v).includes(',')?'"'+v+'"':v).join(','))].join('\n');
+  const sec=['segon,hora,ritme_ppm,objectiu,senyal,palades,metres,velocitat_ms,ritme_500m,lat,lon,estat,tocat_ppm',
+    ...rec.sec.map(r=>r.slice(0,13).map(v=>v==null?'':String(v).includes(',')?'"'+v+'"':v).join(','))].join('\n');
   const head=`# Comptador de palades (by SílviaCS) - ${rec.start.toLocaleString('ca')}\n# mode ${S.mode}; temps ${fmt(T.time)}; metres ${Math.round(T.dist)}; palades ${Math.round(T.strokes)}; ritme mitja ${T.avg?T.avg.toFixed(1):'-'}\n`;
   const out=[new File([head+sec],base+'-resum.csv',{type:'text/csv'})];
   const gpx=`<?xml version="1.0" encoding="UTF-8"?>
@@ -525,16 +525,23 @@ function tick(){
   if(running()){
     const dt=now-S.lastT;S.act+=dt;S.lastT=now;
     if(S.mode==='auto'){
-      let r=det.tick(S.target);
-      S.drift=G.seen&&Date.now()-G.seen<15000&&G.speed!=null&&G.speed<0.5;
-      if(S.drift)r=null;
+      // boat stopped? use the GPS distance gained in the last 15 s (phones stop sending points when still)
+      S.dh.push([now,G.dist]);while(S.dh.length>1&&now-S.dh[0][0]>15500)S.dh.shift();
+      const span=(now-S.dh[0][0])/1000,gain=G.dist-S.dh[0][1],gpsOn=G.seen&&Date.now()-G.seen<120000;
+      S.drift=!!gpsOn&&span>=10&&gain<6;
+      // octave choice: expected rate from boat speed (about 6.3 m per stroke), else the target
+      const v=span>=8?gain/span:null,ref=v&&v>1?Math.max(15,Math.min(40,v*60/6.3)):S.target;
+      let r=det.tick(ref);
+      // weak or messy movement (not rowing together, waves while still): show nothing
+      if(det.conf<0.35)S.weak=(S.weak||0)+1;else if(det.conf>=0.5)S.weak=0;
+      if(S.drift||S.weak>=3)r=null;
       if(r){S.rate=r;S.strokes+=r*dt/60000;S.series.push([Date.now(),r]);if(S.series.length>900)S.series.shift()}else S.rate=null;
     }else{
       S.rate=tapRate(S.smooth);if(S.taps.length&&Date.now()-S.taps[S.taps.length-1]>6000)S.rate=null;
     }
     progTick();
     if(rec){const sp=G.seen&&Date.now()-G.seen<10000?G.speed:null;
-      rec.sec.push([Math.round(S.act/1000),new Date().toLocaleTimeString('ca'),S.rate!=null?+S.rate.toFixed(1):null,S.target,+det.conf.toFixed(2),Math.round(S.mode==='auto'?S.strokes:S.taps.length),Math.round(G.dist),sp!=null?+sp.toFixed(2):null,sp?split(sp):null,G.fix?+G.fix[0].toFixed(6):null,G.fix?+G.fix[1].toFixed(6):null,P.on?(P.done?'fi':steps[P.i]?.rest?'descans':steps[P.i]?.label):'',null,Date.now()-rec.start.getTime()])}
+      rec.sec.push([Math.round(S.act/1000),new Date().toLocaleTimeString('ca'),S.rate!=null?+S.rate.toFixed(1):null,S.target,+det.conf.toFixed(2),Math.round(S.mode==='auto'?S.strokes:S.taps.length),Math.round(G.dist),sp!=null?+sp.toFixed(2):null,sp?split(sp):null,G.fix?+G.fix[0].toFixed(6):null,G.fix?+G.fix[1].toFixed(6):null,P.on?(P.done?'fi':steps[P.i]?.rest?'descans':steps[P.i]?.label):'',S.tapMark??null,Date.now()-rec.start.getTime()]);S.tapMark=null}
   }else S.lastT=now;
   render();
 }
@@ -615,7 +622,7 @@ function padTap(){
     cal=cal.filter(t=>now-t<12000);if(cal.length&&now-cal[cal.length-1]<750)return;cal.push(now);
     const p=$('pad');p.classList.add('flash');setTimeout(()=>p.classList.remove('flash'),60);
     if(cal.length>=4){const iv=cal.slice(1).map((t,i)=>t-cal[i]).sort((a,b)=>a-b),r=60000/iv[iv.length>>1];
-      if(r>=14&&r<=50){det.setRef(r);S.rate=r;msg('Ritme ajustat a '+Math.round(r)+'. A partir d\'ara el segueix sol.');setTimeout(()=>msg(''),5000)}cal=[]}
+      if(r>=14&&r<=50){det.setRef(r);S.rate=r;S.tapMark=+r.toFixed(1);msg('Ritme ajustat a '+Math.round(r)+'. A partir d\'ara el segueix sol.');setTimeout(()=>msg(''),5000)}cal=[]}
   }
 }
 $('pad').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();padTap()});
