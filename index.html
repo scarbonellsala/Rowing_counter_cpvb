@@ -79,7 +79,8 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 #gate button{min-height:52px;font:800 22px 'Barlow Condensed';background:#141414}
 #gmsg{min-height:22px;font-weight:600}
 #gate small{font-size:13px;opacity:.8;margin-top:8px}
-#prog{position:absolute;top:10px;left:12px;right:12px;text-align:center;font:700 17px Barlow,sans-serif;background:var(--black);color:#fff;border-radius:10px;padding:8px 10px}
+#clock{position:absolute;top:4px;left:14px;font:800 54px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.5px;pointer-events:none;z-index:2}
+#prog{position:absolute;top:64px;left:12px;right:12px;text-align:center;font:700 17px Barlow,sans-serif;background:var(--black);color:#fff;border-radius:10px;padding:8px 10px}
 #prog[hidden],#ctl[hidden],.ov[hidden]{display:none}
 #pad{container-type:size}
 @supports(width:1cqh){#spm,#pad.live #spm{font-size:clamp(56px,min(44cqw,calc(100cqh - 100px)),300px)}#pad.paused #spm{font-size:clamp(40px,calc(60cqh - 100px),100px)}}
@@ -137,6 +138,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <div id="delta"></div>
 <div id="sig" hidden>Senyal <i><b id="sigb"></b></i> <span id="sigt"></span></div>
 <button id="go">Començar</button>
+<div id="clock" aria-label="Hora"></div>
 <button id="last">Historial</button>
 <div id="ctl" hidden><button id="pause">Pausa</button><button id="stop">Stop</button></div>
 <div id="hint"></div>
@@ -581,7 +583,8 @@ $('share').onclick=async()=>{
 };
 
 /* ---------- ticking ---------- */
-function tick(){
+function clock(){const d=new Date();$('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function tick(){clock();
   const now=performance.now();
   if(running()){
     const dt=now-S.lastT;S.act+=dt;S.lastT=now;
