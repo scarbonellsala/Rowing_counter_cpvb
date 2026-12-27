@@ -104,7 +104,8 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 .sg{width:100%;height:150px;display:block;background:#1d1d1d;border-radius:10px}.gt{font:700 15px Barlow,sans-serif;margin:8px 0 -2px}.gt small{font-weight:400;opacity:.7}
 #map{height:min(42vh,320px);border-radius:12px;overflow:hidden;background:#20333a;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:14px}
 #map .leaflet-control-attribution{font-size:10px}
-#last{position:absolute;left:16px;right:16px;bottom:136px;min-height:44px;background:var(--black);color:#fff}#last[hidden]{display:none}
+.btn{display:flex;align-items:center;justify-content:center;flex:1;min-height:48px;border-radius:12px;background:#333;color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer;text-align:center;padding:0 10px}
+#last{position:absolute;right:14px;top:12px;min-height:38px;padding:0 14px;font-size:15px;background:var(--black);color:#fff;z-index:2}#last[hidden]{display:none}
 #dl{display:flex;flex-direction:column;gap:6px}#dl a{color:#fff}
 .ov h3{font:700 16px Barlow,sans-serif;margin:6px 0 -4px;opacity:.85}
 .plist{display:flex;flex-direction:column;gap:6px}
@@ -136,7 +137,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <div id="delta"></div>
 <div id="sig" hidden>Senyal <i><b id="sigb"></b></i> <span id="sigt"></span></div>
 <button id="go">Començar</button>
-<button id="last" hidden>Veure l'últim entrenament</button>
+<button id="last">Historial</button>
 <div id="ctl" hidden><button id="pause">Pausa</button><button id="stop">Stop</button></div>
 <div id="hint"></div>
 </div>
@@ -156,7 +157,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 
 <div id="sum" class="ov" hidden>
 <div class="box">
-<h2>Entrenament acabat</h2>
+<h2 id="sumh">Entrenament acabat</h2>
 <div id="map" aria-label="Mapa de la ruta"></div>
 <div id="sumg" class="grid"></div>
 <p id="sumprog"></p>
@@ -168,6 +169,16 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 <p class="note">Desa tres fitxers: el resum segon a segon (.csv), la ruta per comparar amb el Garmin (.gpx) i les dades del sensor (.csv).</p>
 <div class="row"><button id="again">Nova sessió</button><button id="sumx">Tancar</button></div>
 <div id="dl"></div>
+</div>
+</div>
+
+<div id="hov" class="ov" hidden>
+<div class="box">
+<h2>Historial</h2>
+<p class="note">Els entrenaments es guarden en aquest mòbil (els últims 40).</p>
+<div id="hlist" class="plist"></div>
+<div class="row"><label class="btn" id="himp">Afegir des d'un fitxer -resum.csv<input id="hfile" type="file" accept=".csv,text/csv" multiple hidden></label></div>
+<div class="row"><button id="hx">Tancar</button></div>
 </div>
 </div>
 
@@ -414,8 +425,8 @@ let armed=false;
 function stop(){
   if(!armed){armed=true;$('stop').textContent='Segur?';setTimeout(()=>{armed=false;$('stop').textContent='Stop'},2500);return}
   armed=false;$('stop').textContent='Stop';
-  S.st='done';$('pad').classList.remove('paused','live');$('ctl').hidden=true;$('go').hidden=S.mode!=='auto';$('sig').hidden=true;
-  showSummary();render();
+  S.st='done';$('pad').classList.remove('paused','live');$('ctl').hidden=true;$('go').hidden=S.mode!=='auto';$('sig').hidden=true;$('last').hidden=false;
+  saveSession();showSummary();render();
 }
 $('pause').onclick=e=>{e.stopPropagation();pause()};
 $('stop').onclick=e=>{e.stopPropagation();stop()};
@@ -425,19 +436,70 @@ function totals(){
   const min=S.act/60000,st=S.mode==='auto'?S.strokes:S.taps.length;
   return{time:S.act/1000,dist:G.dist,strokes:st,avg:min>0.1&&st>2?st/min:null,split:G.dist>50?S.act/1000/(G.dist/500):null,dps:st>5&&G.dist>20?G.dist/st:null};
 }
-function showSummary(){
+let VIEW=null; // session being shown in the summary
+function sessNow(){
   const T=totals();
+  return{id:rec?rec.start.getTime():Date.now(),date:(rec?rec.start:new Date()).toISOString(),T,mode:S.mode,
+    prog:P.on?(prog?.name?prog.name+': ':'')+(P.done?'completat ✓':'arribat a '+(steps[P.i]?.label||'')):'',
+    pts:G.pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]),
+    sec:((rec&&rec.sec)||[]).map(r=>[r[0],r[2],r[3],r[7],r[11]==='descans'?1:0])};
+}
+function showSummary(sess,old){
+  VIEW=sess||sessNow();const T=VIEW.T;
   const it=[['temps',fmt(T.time)],['metres',Math.round(T.dist)],['palades',Math.round(T.strokes)],['ritme mitjà',T.avg?T.avg.toFixed(1):'--'],['/500 m mitjà',T.split?fmt(T.split):'--'],['metres/palada',T.dps?T.dps.toFixed(1):'--']];
   $('sumg').innerHTML=it.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
-  $('sumprog').textContent=P.on?(prog?.name?prog.name+': ':'')+(P.done?'completat ✓':'arribat a '+(steps[P.i]?.label||'')):'';
+  $('sumh').textContent=old?when(VIEW.date):'Entrenament acabat';
+  $('sumprog').textContent=VIEW.prog||'';
+  // files can only be saved for the session just finished (the raw sensor data is not kept)
+  $('share').hidden=!!old;$('share').nextElementSibling.hidden=!!old;$('again').hidden=!!old;
   $('dl').innerHTML='';$('sum').hidden=false;drawMap();sumCharts();
 }
+const when=iso=>{const d=new Date(iso);return d.toLocaleDateString('ca',{weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit'})};
+/* history: kept in IndexedDB on this phone */
+const HDB={db:null,open(){return this.db||(this.db=new Promise((ok,ko)=>{const r=indexedDB.open('palades',1);r.onupgradeneeded=()=>r.result.createObjectStore('ses',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))},
+  async tx(mode,fn){const db=await this.open();return new Promise((ok,ko)=>{const t=db.transaction('ses',mode),s=t.objectStore('ses');const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})},
+  put(x){return this.tx('readwrite',s=>s.put(x))},all(){return this.tx('readonly',s=>s.getAll())},del(id){return this.tx('readwrite',s=>s.delete(id))}};
+async function saveSession(){
+  try{const x=sessNow();if(x.T.time<60)return;await HDB.put(x);
+    const all=await HDB.all();all.sort((a,b)=>b.id-a.id);for(const o of all.slice(40))await HDB.del(o.id)}catch(e){}
+}
+let hdel=null;
+async function showHistory(){
+  let all=[];try{all=await HDB.all()}catch(e){}
+  all.sort((a,b)=>b.id-a.id);
+  $('hlist').innerHTML=all.length?all.map(x=>`<div class="pi"><button data-h="${x.id}">${when(x.date)} · ${fmt(x.T.time)}<small>${Math.round(x.T.dist)} m · ${x.T.avg?x.T.avg.toFixed(1)+' pal/min':'--'}${x.T.split?' · '+fmt(x.T.split)+' /500 m':''}${x.prog?' · '+esc(x.prog):''}</small></button><button class="del" data-hd="${x.id}" aria-label="Esborrar">×</button></div>`).join(''):'<p class="note">Encara no hi ha cap entrenament guardat. Es guarden sols quan prems Stop.</p>';
+  $('hov').hidden=false;$('hov')._all=all;
+}
+$('last').onclick=e=>{e.stopPropagation();showHistory()};
+$('hx').onclick=()=>$('hov').hidden=true;
+/* import an exported -resum.csv into the history */
+function parseResum(txt){
+  const L=txt.split(/\r?\n/),hd=L.filter(l=>l.startsWith('#'));
+  const m=(hd[0]||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s+(\d{1,2}):(\d{2}):?(\d{2})?/);if(!m)return null;
+  const start=new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0));
+  const num=k=>{const x=(hd[1]||'').match(new RegExp(k+' ([\\d.:]+)'));return x?x[1]:null};
+  const body=L.filter(l=>l&&!l.startsWith('#')).slice(1).map(l=>l.split(','));
+  const f=v=>v===''||v==null?null:+v;
+  const sec=body.map(r=>[f(r[0]),f(r[2]),f(r[3]),f(r[7]),r[11]==='descans'?1:0]);
+  const pts=body.filter(r=>r[9]&&r[10]).map(r=>[+r[9],+r[10]]);
+  const time=sec.length?sec[sec.length-1][0]:0,dist=f(num('metres'))||0,strokes=f(num('palades'))||0;
+  const T={time,dist,strokes,avg:f(num('ritme mitja')),split:dist>50?time/(dist/500):null,dps:strokes>5&&dist>20?dist/strokes:null};
+  return{id:start.getTime(),date:start.toISOString(),T,mode:'auto',prog:'',pts,sec};
+}
+$('hfile').onchange=async e=>{let n=0;for(const file of e.target.files){try{const x=parseResum(await file.text());if(x&&x.sec.length){await HDB.put(x);n++}}catch(err){}}
+  e.target.value='';await showHistory();msg(n?n+' entrenament'+(n>1?'s':'')+' afegit'+(n>1?'s':'')+' a l\'historial.':'No s\'ha pogut llegir el fitxer. Ha de ser el -resum.csv.');setTimeout(()=>msg(''),5000)};
+$('hlist').onclick=async e=>{
+  const d=e.target.closest('[data-hd]');
+  if(d){const id=+d.dataset.hd;if(hdel!==id){hdel=id;d.textContent='?';setTimeout(()=>{if(hdel===id){hdel=null;d.textContent='×'}},2500);return}
+    hdel=null;await HDB.del(id);showHistory();return}
+  const b=e.target.closest('[data-h]');if(b){const x=$('hov')._all.find(o=>o.id===+b.dataset.h);if(x){$('hov').hidden=true;showSummary(x,true)}}
+};
 /* summary charts from the per-second record */
 function sumCharts(){
-  const rows=(rec&&rec.sec)||[];
+  const rows=(VIEW&&VIEW.sec)||[];
   const med=(a,w)=>a.map((_,i)=>{const s=a.slice(Math.max(0,i-w),i+w+1).filter(v=>v!=null);return s.length>w?s.sort((x,y)=>x-y)[s.length>>1]:null});
-  const t=rows.map(r=>r[0]/60),rate=med(rows.map(r=>r[2]),7),tg=rows.map(r=>r[11]==='descans'?null:r[3]),rest=rows.map(r=>r[11]==='descans');
-  const spl=med(rows.map(r=>r[7]&&r[7]>1.4?500/r[7]:null),7);
+  const t=rows.map(r=>r[0]/60),rate=med(rows.map(r=>r[1]),7),tg=rows.map(r=>r[4]?null:r[2]),rest=rows.map(r=>!!r[4]);
+  const spl=med(rows.map(r=>r[3]&&r[3]>1.4?500/r[3]:null),7);
   chart('gr',t,[{y:tg,c:'rgba(255,255,255,.7)',dash:[6,4],step:true},{y:rate,c:'#e2231a',w:2.5}],rest,v=>Math.round(v),false);
   chart('gs',t,[{y:spl,c:'#f6c400',w:2}],rest,v=>fmt(v),true);
 }
@@ -473,7 +535,7 @@ function loadLeaflet(){
   });return LL;
 }
 async function drawMap(){
-  const el=$('map'),pts=G.pts.map(p=>[p[0],p[1]]);
+  const el=$('map'),pts=(VIEW&&VIEW.pts)||[];
   if(pts.length<2){el.textContent='No hi ha prou punts de GPS per dibuixar la ruta.';return}
   try{
     const L=await loadLeaflet();
@@ -486,9 +548,8 @@ async function drawMap(){
     setTimeout(()=>{lmap.invalidateSize();lmap.fitBounds(line.getBounds(),{padding:[16,16]})},50);
   }catch(e){el.textContent="Cal connexió a internet per veure el mapa. La ruta queda al fitxer .gpx."}
 }
-$('sumx').onclick=()=>{$('sum').hidden=true;$('last').hidden=false};
-$('last').onclick=e=>{e.stopPropagation();$('sum').hidden=false;drawMap()};
-$('again').onclick=()=>{$('sum').hidden=true;$('last').hidden=true;S.st='idle';S.act=0;S.strokes=0;S.taps=[];S.series=[];G.pts=[];G.dist=0;rec=null;
+$('sumx').onclick=()=>{$('sum').hidden=true};
+$('again').onclick=()=>{$('sum').hidden=true;S.st='idle';S.act=0;S.strokes=0;S.taps=[];S.series=[];G.pts=[];G.dist=0;rec=null;
   if(prog){steps=buildSteps(prog);P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r}else P={on:false};
   setMode(S.mode)};
 
