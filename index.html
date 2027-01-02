@@ -79,6 +79,7 @@ footer label{font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items
 #gate button{min-height:52px;font:800 22px 'Barlow Condensed';background:#141414}
 #gmsg{min-height:22px;font-weight:600}
 #gate small{font-size:13px;opacity:.8;margin-top:8px}
+#clock small{font-size:.8em}
 #clock{position:absolute;top:4px;left:14px;font:800 54px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.5px;pointer-events:none;z-index:2}
 #prog{position:absolute;top:64px;left:12px;right:12px;text-align:center;font:700 17px Barlow,sans-serif;background:var(--black);color:#fff;border-radius:10px;padding:8px 10px}
 #prog[hidden],#ctl[hidden],.ov[hidden]{display:none}
@@ -583,7 +584,7 @@ $('share').onclick=async()=>{
 };
 
 /* ---------- ticking ---------- */
-function clock(){const d=new Date();$('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function clock(){const d=new Date();const z=n=>String(n).padStart(2,'0');$('clock').innerHTML=d.getHours()+':'+z(d.getMinutes())+'<small>:'+z(d.getSeconds())+'</small>'}
 function tick(){clock();
   const now=performance.now();
   if(running()){
@@ -795,7 +796,7 @@ function start(){
   voiceOn=getJ('palades-veu',true);mine=getJ('palades-mine',[]);prog=getJ('palades-prog',null);if(prog&&prog.blocks&&prog.blocks.length){steps=buildSteps(prog);P={on:true,i:0,t0:0,d0:0,done:false};if(steps[0].r)S.target=steps[0].r;$('series').classList.add('on')}else prog=null;
   $('smooth').value=S.smooth;setMode(m);
   if(!hasAccess())showGate(access()&&access().trial?"S'han acabat les "+TRIES+" sessions de prova. Demana a SílviaCS un codi nou.":'');
-  setInterval(tick,1000);
+  setInterval(tick,1000);setInterval(clock,250);
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const had=!!navigator.serviceWorker.controller;let done=false;
